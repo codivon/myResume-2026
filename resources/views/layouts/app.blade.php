@@ -13,6 +13,22 @@
     <meta name="theme-color" content="#0b1220">
     <meta name="format-detection" content="telephone=no">
 
+    {{-- ═════════════ کلیدواژه‌ها (برای برخی موتورها و مدل‌های AI) ═════════════ --}}
+    @if ($settings->t('meta_keywords'))
+        <meta name="keywords" content="{{ $settings->t('meta_keywords') }}">
+    @endif
+
+    {{-- ═════════════ تأیید مالکیت موتورهای جستجو ═════════════ --}}
+    @if (!empty($settings->google_site_verification))
+        <meta name="google-site-verification" content="{{ $settings->google_site_verification }}">
+    @endif
+    @if (!empty($settings->bing_site_verification))
+        <meta name="msvalidate.01" content="{{ $settings->bing_site_verification }}">
+    @endif
+    @if (!empty($settings->yandex_site_verification))
+        <meta name="yandex-verification" content="{{ $settings->yandex_site_verification }}">
+    @endif
+
     {{-- ═════════════ Canonical + Hreflang (چندزبانه) ═════════════ --}}
     @php
         // آدرس فعلی بدون پارامترهای اضافه، برای هر دو زبان می‌سازیم
@@ -35,9 +51,12 @@
     <meta property="og:locale:alternate" content="{{ app()->getLocale() === 'fa' ? 'en_US' : 'fa_IR' }}">
     @php
         // اولویت با تصویر اختصاصی og_image، در غیر این‌صورت آواتار پروفایل استفاده می‌شود
-        $shareImage = $settings->og_image ?? null;
-        if (empty($shareImage) && !empty($info->t('avatar'))) {
-            $shareImage = str_starts_with($info->t('avatar'), 'http') ? $info->t('avatar') : asset($info->t('avatar'));
+        // (URL باید مطلق باشد وگرنه کرالرهای شبکه‌های اجتماعی تصویر را نمی‌بینند)
+        $shareImage = !empty($settings->og_image)
+            ? (str_starts_with($settings->og_image, 'http') ? $settings->og_image : asset($settings->og_image))
+            : null;
+        if (empty($shareImage) && !empty($info->avatar_path)) {
+            $shareImage = asset($info->avatar_path);
         }
     @endphp
     @if (!empty($shareImage))
@@ -69,7 +88,7 @@
     --}}
     {{-- ═════════════ Structured Data (JSON-LD) — کلید دیده‌شدن در جستجوی AI ═════════════ --}}
     @php
-        $avatarUrl = !empty($info->t('avatar')) ? (str_starts_with($info->t('avatar'), 'http') ? $info->t('avatar') : asset($info->t('avatar'))) : null;
+        $avatarUrl = !empty($info->avatar_path) ? asset($info->avatar_path) : null;
 
         // sameAs فقط باید لینک به پروفایل/صفحات وب باشد، نه mailto: یا tel:
         $sameAsLinks = collect($socials)
@@ -82,11 +101,13 @@
             '@@context' => 'https://schema.org',
             '@type' => 'Person',
             'name' => $info->t('name'),
+            'alternateName' => $info->name_en,
             'jobTitle' => $info->t('job_title'),
-            'description' => $settings->t('meta_description'),
+            'description' => $settings->t('meta_description') ?: $info->t('tagline'),
             'url' => $canonicalUrl,
             'sameAs' => $sameAsLinks,
             'knowsAbout' => $info->jobTitles(),
+            'knowsLanguage' => ['fa', 'en'],
         ];
         if ($avatarUrl) {
             $personSchema['image'] = $avatarUrl;
@@ -95,7 +116,17 @@
             $personSchema['email'] = $info->t('email');
         }
         if (!empty($info->t('phone'))) {
-            $personSchema['telephone'] = $info->t('phone');
+            $phoneDigits = preg_replace('/[^0-9+]/', '', (string) $info->t('phone'));
+            if ($phoneDigits !== '') {
+                $personSchema['telephone'] = str_starts_with($phoneDigits, '0') ? '+98' . substr($phoneDigits, 1) : $phoneDigits;
+            }
+        }
+        if (!empty($info->t('city'))) {
+            $personSchema['address'] = [
+                '@type' => 'PostalAddress',
+                'addressLocality' => $info->t('city'),
+                'addressCountry' => 'IR',
+            ];
         }
 
         $websiteSchema = [
@@ -106,6 +137,15 @@
             'inLanguage' => app()->getLocale(),
             'description' => $settings->t('meta_description'),
         ];
+
+        // ProfilePage — صفحه رزومه که درباره یک Person است؛ کلیدی برای موتورهای AI
+        $profilePageSchema = [
+            '@@context' => 'https://schema.org',
+            '@type' => 'ProfilePage',
+            'dateModified' => optional($info->updated_at)->toIso8601String(),
+            'mainEntity' => $personSchema,
+            'inLanguage' => app()->getLocale(),
+        ];
     @endphp
     <script type="application/ld+json">
         {!! json_encode($personSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}
@@ -113,6 +153,20 @@
     <script type="application/ld+json">
         {!! json_encode($websiteSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}
     </script>
+    <script type="application/ld+json">
+        {!! json_encode($profilePageSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}
+    </script>
+
+    {{-- ═════════════ بلوک‌های JSON-LD سفارشی ادمین (هر بلوک با یک خط خالی جدا می‌شود) ═════════════ --}}
+    @if (!empty($settings->custom_jsonld))
+        @foreach (preg_split('/\n\s*\n/', trim($settings->custom_jsonld)) as $ldBlock)
+            @if (trim($ldBlock) !== '')
+                <script type="application/ld+json">
+                    {!! trim($ldBlock) !!}
+                </script>
+            @endif
+        @endforeach
+    @endif
 
     {{-- ═════════════ Preconnect برای منابع خارجی (سرعت = سئو) ═════════════ --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -204,8 +258,34 @@
             direction: ltr;
         }
     </style>
+
+    {{-- ═════════════ Google Analytics 4 (GA4) ═════════════ --}}
+    @if (!empty($settings->google_analytics_id))
+        <script async src="https://www.googletagmanager.com/gtag/js?id={{ $settings->google_analytics_id }}"></script>
+        <script>
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', '{{ $settings->google_analytics_id }}');
+        </script>
+    @endif
+
+    {{-- ═════════════ Google Tag Manager (head) ═════════════ --}}
+    @if (!empty($settings->google_tag_manager_id))
+        <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','{{ $settings->google_tag_manager_id }}');</script>
+    @endif
+
+    {{-- ═════════════ اسکریپت‌های سفارشی head (کدهای آماری، Clarity، Yektanet و ...) ═════════════ --}}
+    @if (!empty($settings->custom_head_scripts))
+        {!! $settings->custom_head_scripts !!}
+    @endif
 </head>
 <body class="bg-navy-900 font-sans text-slate-300 antialiased">
+
+{{-- ═════════════ Google Tag Manager (noscript) ═════════════ --}}
+@if (!empty($settings->google_tag_manager_id))
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id={{ $settings->google_tag_manager_id }}" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+@endif
 
 @php
     $navItems = [];
@@ -672,5 +752,10 @@
         }, 4500);
     }
 </script>
+
+{{-- ═════════════ اسکریپت‌های سفارشی انتهای بدنه ═════════════ --}}
+@if (!empty($settings->custom_body_scripts))
+    {!! $settings->custom_body_scripts !!}
+@endif
 </body>
 </html>

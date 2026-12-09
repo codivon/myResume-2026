@@ -475,10 +475,13 @@ class ResumeSeeder extends Seeder
             'site_title_en'         => 'Mahdi Yousefi',
             'meta_description'      => 'رزومه و نمونه‌کارهای مهدی یوسفی — توسعه‌دهنده Back-End و متخصص Laravel و PHP با بیش از ۵ سال تجربه',
             'meta_description_en'   => "Mahdi Yousefi's resume and portfolio — Back-End Developer and Laravel & PHP specialist with 5+ years of experience",
+            'meta_keywords'         => 'مهدی یوسفی, توسعه‌دهنده بک‌اند, متخصص لاراول, برنامه‌نویس PHP, طراحی سایت, رزومه مهدی یوسفی, برنامه‌نویس قزوین, پیمانکار برنامه‌نویسی, بک‌اند دولوپر, Laravel, طراحی وب‌سایت شرکتی, طراحی فروشگاه اینترنتی',
+            'meta_keywords_en'      => 'Mahdi Yousefi, Back-End Developer, Laravel specialist, PHP developer, web development, portfolio, resume, Laravel developer Iran, freelance backend developer, REST API, web application developer',
             'footer_text'           => 'طراحی و توسعه با Laravel',
             'footer_text_en'        => 'Designed & developed with Laravel',
             'contact_intro'         => 'برای همکاری، مشاوره یا هر سؤالی، از راه‌های زیر با من در تماس باشید یا مستقیماً پیام بگذارید.',
             'contact_intro_en'      => "For collaboration, consulting or any question, reach me through the channels below or just leave a message.",
+            'sitemap_enabled'       => true,
         ]);
     }
 }

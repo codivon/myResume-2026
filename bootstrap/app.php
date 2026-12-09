@@ -12,7 +12,12 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // کاربر احرازشده‌ای که به صفحات guest سر می‌زند → داشبورد پنل
+        // (پیش‌فرض فریم‌ورک route('home') است که اینجا به {locale} نیاز دارد و خطا می‌دهد)
+        $middleware->redirectUsersTo('/admin');
+
+        // مهمان‌ها به صفحه ورود
+        $middleware->redirectGuestsTo('/login');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

@@ -18,6 +18,12 @@ use Illuminate\Support\Facades\Route;
 // ───────────────────────── روت اصلی → زبان پیش‌فرض ─────────────────────────
 Route::get('/', fn () => redirect()->route('home', ['locale' => 'fa']));
 
+// ─────────────────────── فایل‌های سئو (داینامیک) ───────────────────────────
+Route::get('/robots.txt',   [\App\Http\Controllers\Front\SeoController::class, 'robots'])->name('seo.robots');
+Route::get('/sitemap.xml',  [\App\Http\Controllers\Front\SeoController::class, 'sitemap'])->name('seo.sitemap');
+Route::get('/llms.txt',     [\App\Http\Controllers\Front\SeoController::class, 'llms'])->name('seo.llms');
+Route::get('/llms-full.txt', [\App\Http\Controllers\Front\SeoController::class, 'llmsFull'])->name('seo.llms-full');
+
 // ────────────────────────────── تغییر زبان ─────────────────────────────────
 Route::get('/lang/{locale}', function (string $locale) {
     abort_unless(in_array($locale, ['fa', 'en']), 400);
@@ -94,4 +100,5 @@ Route::prefix('admin')
 
 Auth::routes();
 
-Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
+// پس از ورود/ثبت‌نام لاراول به /home هدایت می‌کند؛ آن را به داشبورد پنل می‌بریم
+Route::get('/home', fn () => redirect()->route('admin.dashboard'));

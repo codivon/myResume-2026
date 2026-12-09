@@ -148,6 +148,39 @@ php artisan serve
 - **پیام‌ها:** صندوق ورودی فرم تماس با شمارنده خوانده‌نشده در سایدبار + پاسخ سریع با mailto
 - **تنظیمات سایت:** عنوان و متا دوزبانه، متن فوتر، متن سکشن تماس، و **کلیدهای روشن/خاموش نمایش هر سکشن** (سکشن غیرفعال از صفحه اصلی و منو حذف می‌شود)
 
+## ۶+۱) سئو و سئوی هوش مصنوعی (AI SEO)
+
+همه موارد زیر از پنل مدیریت → «تنظیمات سایت» قابل کنترل هستند:
+
+### سئوی کلاسیک
+- **کلیدواژه‌های متا** دوزبانه (`meta_keywords` / `meta_keywords_en`)
+- **تصویر اشتراک‌گذاری Open Graph** (آپلود با تبدیل خودکار به WebP — ابعاد پیشنهادی ۱۲۰۰×۶۳۰)؛ اگر خالی باشد آواتار پروفایل استفاده می‌شود. خروجی: `og:image` و `twitter:image` با URL مطلق
+- **تأیید مالکیت موتورهای جستجو:** Google Search Console، Bing Webmaster، Yandex — فقط محتوای کد را وارد کنید؛ متا تگ خودکار تزریق می‌شود
+- **Google Analytics 4:** شناسه `G-XXXXXXXXXX` را وارد کنید؛ کد gtag.js خودکار در همه صفحات قرار می‌گیرد (فرمت شناسه اعتبارسنجی می‌شود)
+- **Google Tag Manager:** شناسه `GTM-XXXXXXX` → تگ head + noscript خودکار
+- **اسکریپت‌های سفارشی:** دو فیلد متن برای تزریق هر کد HTML/JS در انتهای `<head>` یا انتهای `<body>` (یکتانت، نقشه برتر، Clarity و ...)
+- متا تگ‌های پایه (canonical، hreflang fa/en/x-default، robots با max-image-preview:large، OG کامل، Twitter Card) قبلاً در لایوت پیاده‌سازی شده است
+
+### سئوی هوش مصنوعی
+- **robots.txt داینامیک** (`/robots.txt`): به‌صورت پیش‌فرض اجازه کامل + مجوز صریح ربات‌های AI (GPTBot، OAI-SearchBot، ChatGPT-User، ClaudeBot، anthropic-ai، PerplexityBot، Google-Extended، Applebot، CCBot، Meta-ExternalAgent، Amazonbot، cohere-ai و ...) + لینک Sitemap. با پر کردن فیلد «محتوای سفارشی robots.txt» کاملاً override می‌شود
+- **sitemap.xml داینامیک** (`/sitemap.xml`): hreflang کامل دوزبانه + `lastmod` واقعی از آخرین تغییر محتوا + کش خودکار (با کلید «نسخه محتوا» — هر تغییر در پنل، کش را خودکار بازسازی می‌کند). با کلید «تولید خودکار sitemap.xml» قابل خاموش‌کردن است
+- **llms.txt و llms-full.txt داینامیک** (استاندارد llmstxt.org): به‌صورت خودکار از داده‌های واقعی دیتابیس ساخته می‌شوند — معرفی، مهارت‌ها به تفکیک دسته، نمونه‌کارهای شاخص با لینک و تگ فناوری، و در نسخه کامل: تجربه‌های کاری، تحصیلات، نظرات کارفرماها و اطلاعات تماس. برای دیده‌شدن سایت در پاسخ‌های ChatGPT، Claude، Perplexity و Gemini
+- **JSON-LD خودکار:** Person (با knowsLanguage، address، sameAs، telephone با فرمت +98)، WebSite و ProfilePage — کلید دیده‌شدن در موتورهای پاسخ‌گوی AI
+- **بلوک‌های JSON-LD سفارشی:** هر Schema دلخواه (FAQPage، BreadcrumbList و ...) — هر بلوک با یک خط خالی جدا شود؛ تگ script خودکار ساخته می‌شود
+- **llms.txt سفارشی:** اگر بخواهید متن دستی خودتان جایگزین نسخه خودکار شود
+
+> ⚠️ فایل‌های استاتیک `robots.txt`، `sitemap.xml` و `llms.txt` از پوشه `public` حذف شده‌اند چون فایل استاتیک جلوی روت داینامیک را می‌گیرد. اگر روی سرور این فایل‌ها باقی مانده، حذفشان کنید.
+
+### صفحات خطا
+صفحات خطای سفارشی برندشده برای 404 / 403 / 500 / 503 در `resources/views/errors/` — در production با `APP_DEBUG=false` لاراول از همین ویوها استفاده می‌کند (و مشکل کرش `highlight_file()` روی برخی هاست‌ها که این تابع را در `disable_functions` دارند به‌کلی منتفی می‌شود).
+
+### چک‌لیست بعد از دیپلوی روی سایت اصلی
+1. `php artisan migrate --force` → مایگریشن فیلدهای سئو + مقادیر پیش‌فرض کلیدواژه‌ها
+2. `.env` تولیدی: `APP_DEBUG=false` و `APP_URL=https://weblak.ir` (برای صحت canonical و sitemap)
+3. پاکسازی کش‌ها: `php artisan config:clear && php artisan cache:clear && php artisan route:clear && php artisan view:clear`
+4. ورود به پنل → تنظیمات سایت → سئو: کد Google Search Console، شناسه GA4 و تصویر OG را وارد کنید
+5. در Google Search Console و Bing Webmaster سابمیت کنید: `https://weblak.ir/sitemap.xml`
+
 ## ۷) ساختار دوزبانه بودن
 
 - ستون‌های اصلی جدول = محتوای **فارسی**؛ ستون‌های `*_en` = محتوای **انگلیسی**

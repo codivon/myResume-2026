@@ -4,14 +4,14 @@
 @section('page-title', 'تنظیمات سایت')
 
 @section('content')
-    <form method="POST" action="{{ route('admin.settings.update') }}" class="space-y-6">
+    <form method="POST" action="{{ route('admin.settings.update') }}" enctype="multipart/form-data" class="space-y-6">
         @csrf
         @method('PUT')
 
-        {{-- عمومی --}}
+        {{-- ═════════════════ عمومی ═════════════════ --}}
         <div class="a-card p-6">
             <h3 class="mb-5 flex items-center gap-2 font-black text-slate-800">
-                <i class="fa-solid fa-globe text-brand-600"></i> عمومی و سئو
+                <i class="fa-solid fa-globe text-brand-600"></i> عمومی
             </h3>
 
             <div class="grid gap-5 md:grid-cols-2">
@@ -27,11 +27,12 @@
 
                 <div>
                     <label class="a-label">توضیحات متا (فارسی)</label>
-                    <textarea name="meta_description" rows="3" class="a-input">{{ old('meta_description', $settings->meta_description) }}</textarea>
+                    <textarea name="meta_description" rows="3" class="a-input" maxlength="500">{{ old('meta_description', $settings->meta_description) }}</textarea>
+                    <p class="a-hint">حدود ۱۵۰ تا ۱۶۰ کاراکتر — در نتایج گوگل و اشتراک‌گذاری نمایش داده می‌شود.</p>
                 </div>
                 <div>
                     <label class="a-label">Meta Description (English)</label>
-                    <textarea name="meta_description_en" dir="ltr" rows="3" class="a-input">{{ old('meta_description_en', $settings->meta_description_en) }}</textarea>
+                    <textarea name="meta_description_en" dir="ltr" rows="3" class="a-input" maxlength="500">{{ old('meta_description_en', $settings->meta_description_en) }}</textarea>
                 </div>
 
                 <div>
@@ -45,7 +46,163 @@
             </div>
         </div>
 
-        {{-- سکشن تماس --}}
+        {{-- ═════════════════ سئو ═════════════════ --}}
+        <div class="a-card p-6">
+            <h3 class="mb-1 flex items-center gap-2 font-black text-slate-800">
+                <i class="fa-solid fa-magnifying-glass-chart text-brand-600"></i> سئو (SEO)
+            </h3>
+            <p class="mb-5 text-xs text-slate-400">تنظیمات بهینه‌سازی برای موتورهای جستجو — متا تگ‌ها، تأییدیه مالکیت و ابزارهای آماری.</p>
+
+            <h4 class="mb-3 text-sm font-black text-slate-600">کلیدواژه‌های متا</h4>
+            <div class="grid gap-5 md:grid-cols-2">
+                <div>
+                    <label class="a-label">کلیدواژه‌ها (فارسی)</label>
+                    <textarea name="meta_keywords" rows="2" class="a-input" placeholder="با کاما جدا شود: لاراول, بک‌اند, PHP">{{ old('meta_keywords', $settings->meta_keywords) }}</textarea>
+                    @error('meta_keywords')<p class="a-error">{{ $message }}</p>@enderror
+                </div>
+                <div>
+                    <label class="a-label">Meta Keywords (English)</label>
+                    <textarea name="meta_keywords_en" dir="ltr" rows="2" class="a-input" placeholder="Laravel, Back-End, PHP">{{ old('meta_keywords_en', $settings->meta_keywords_en) }}</textarea>
+                    @error('meta_keywords_en')<p class="a-error">{{ $message }}</p>@enderror
+                </div>
+            </div>
+
+            <hr class="my-6 border-slate-100">
+
+            <h4 class="mb-3 text-sm font-black text-slate-600">تصویر اشتراک‌گذاری (Open Graph)</h4>
+            <p class="mb-3 text-xs text-slate-400">این تصویر هنگام اشتراک‌گذاری سایت در تلگرام، واتساپ، لینکدین و فیسبوک نمایش داده می‌شود. ابعاد پیشنهادی: ۱۲۰۰×۶۳۰.</p>
+            <div class="flex flex-wrap items-center gap-5">
+                @if ($settings->og_image)
+                    <img id="og-preview" src="{{ asset($settings->og_image) }}" alt="تصویر OG" class="h-24 w-48 rounded-xl border border-slate-200 object-cover">
+                @else
+                    <img id="og-preview" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='192' height='96'%3E%3Crect width='100%25' height='100%25' fill='%23f1f5f9'/%3E%3Ctext x='50%25' y='50%25' text-anchor='middle' dominant-baseline='middle' font-size='11' fill='%2394a3b8'%3E1200 × 630%3C/text%3E%3C/svg%3E" alt="بدون تصویر" class="h-24 w-48 rounded-xl border border-dashed border-slate-200 object-cover">
+                @endif
+                <div class="flex flex-col gap-2">
+                    <label class="a-btn-ghost cursor-pointer !px-4 !py-2 text-xs">
+                        <i class="fa-solid fa-image"></i> انتخاب تصویر
+                        <input type="file" name="og_image" accept="image/jpeg,image/png,image/webp" class="hidden" data-preview="og-preview">
+                    </label>
+                    @if ($settings->og_image)
+                        <label class="flex cursor-pointer items-center gap-2 text-xs font-bold text-red-500">
+                            <input type="checkbox" name="og_image_remove" value="1" class="h-4 w-4 rounded accent-red-500">
+                            حذف تصویر فعلی
+                        </label>
+                    @endif
+                </div>
+            </div>
+            @error('og_image')<p class="a-error">{{ $message }}</p>@enderror
+
+            <hr class="my-6 border-slate-100">
+
+            <h4 class="mb-3 text-sm font-black text-slate-600">تأیید مالکیت موتورهای جستجو</h4>
+            <p class="mb-3 text-xs text-slate-400">کد verification را از ابزارهای وبمستر کپی کنید (فقط محتوای ویژگی content؛ نه تگ کامل). مثال گوگل: <code class="rounded bg-slate-100 px-1">google-site-verification=abc123</code> → فقط <code class="rounded bg-slate-100 px-1">abc123</code></p>
+            <div class="grid gap-5 md:grid-cols-3">
+                <div>
+                    <label class="a-label">Google Search Console</label>
+                    <input type="text" name="google_site_verification" dir="ltr" value="{{ old('google_site_verification', $settings->google_site_verification) }}" class="a-input">
+                    @error('google_site_verification')<p class="a-error">{{ $message }}</p>@enderror
+                </div>
+                <div>
+                    <label class="a-label">Bing Webmaster</label>
+                    <input type="text" name="bing_site_verification" dir="ltr" value="{{ old('bing_site_verification', $settings->bing_site_verification) }}" class="a-input">
+                    @error('bing_site_verification')<p class="a-error">{{ $message }}</p>@enderror
+                </div>
+                <div>
+                    <label class="a-label">Yandex Webmaster</label>
+                    <input type="text" name="yandex_site_verification" dir="ltr" value="{{ old('yandex_site_verification', $settings->yandex_site_verification) }}" class="a-input">
+                    @error('yandex_site_verification')<p class="a-error">{{ $message }}</p>@enderror
+                </div>
+            </div>
+
+            <hr class="my-6 border-slate-100">
+
+            <h4 class="mb-3 text-sm font-black text-slate-600">ابزارهای آماری و ردیابی</h4>
+            <div class="grid gap-5 md:grid-cols-2">
+                <div>
+                    <label class="a-label">Google Analytics 4 (GA4)</label>
+                    <input type="text" name="google_analytics_id" dir="ltr" value="{{ old('google_analytics_id', $settings->google_analytics_id) }}" class="a-input" placeholder="G-XXXXXXXXXX">
+                    <p class="a-hint">شناسه اندازه‌گیری GA4 — با پر کردن این فیلد کد gtag.js خودکار در همه صفحات قرار می‌گیرد.</p>
+                    @error('google_analytics_id')<p class="a-error">{{ $message }}</p>@enderror
+                </div>
+                <div>
+                    <label class="a-label">Google Tag Manager</label>
+                    <input type="text" name="google_tag_manager_id" dir="ltr" value="{{ old('google_tag_manager_id', $settings->google_tag_manager_id) }}" class="a-input" placeholder="GTM-XXXXXXX">
+                    <p class="a-hint">شناسه کانتینر GTM — تگ اسکریپت و noscript خودکار تزریق می‌شود.</p>
+                    @error('google_tag_manager_id')<p class="a-error">{{ $message }}</p>@enderror
+                </div>
+            </div>
+
+            <hr class="my-6 border-slate-100">
+
+            <h4 class="mb-3 text-sm font-black text-slate-600">اسکریپت‌های سفارشی</h4>
+            <p class="mb-3 text-xs text-slate-400">برای هر ابزار آماری ایرانی (نقشه برتر، یکتانت، Clarity و ...) یا هر کد دیگری. کد HTML/JS را کامل paste کنید.</p>
+            <div class="grid gap-5 md:grid-cols-2">
+                <div>
+                    <label class="a-label">اسکریپت‌های انتهای head</label>
+                    <textarea name="custom_head_scripts" dir="ltr" rows="5" class="a-input font-mono !text-xs">{{ old('custom_head_scripts', $settings->custom_head_scripts) }}</textarea>
+                    <p class="a-hint">قبل از بسته‌شدن &lt;/head&gt; تزریق می‌شود.</p>
+                </div>
+                <div>
+                    <label class="a-label">اسکریپت‌های انتهای body</label>
+                    <textarea name="custom_body_scripts" dir="ltr" rows="5" class="a-input font-mono !text-xs">{{ old('custom_body_scripts', $settings->custom_body_scripts) }}</textarea>
+                    <p class="a-hint">قبل از بسته‌شدن &lt;/body&gt; تزریق می‌شود.</p>
+                </div>
+            </div>
+        </div>
+
+        {{-- ═════════════════ سئوی هوش مصنوعی ═════════════════ --}}
+        <div class="a-card p-6">
+            <h3 class="mb-1 flex items-center gap-2 font-black text-slate-800">
+                <i class="fa-solid fa-robot text-brand-600"></i> سئوی هوش مصنوعی (AI SEO)
+            </h3>
+            <p class="mb-5 text-xs text-slate-400">دیده‌شدن سایت در پاسخ‌های ChatGPT، Claude، Perplexity، Gemini و دیگر دستیارهای هوشمند.</p>
+
+            <div class="mb-5">
+                <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+                    <h4 class="text-sm font-black text-slate-600">فایل‌های robots.txt و sitemap.xml</h4>
+                    <div class="flex items-center gap-4">
+                        <a href="{{ url('/robots.txt') }}" target="_blank" class="a-badge bg-slate-100 text-slate-500 hover:text-brand-600">robots.txt <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i></a>
+                        <a href="{{ url('/sitemap.xml') }}" target="_blank" class="a-badge bg-slate-100 text-slate-500 hover:text-brand-600">sitemap.xml <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i></a>
+                    </div>
+                </div>
+
+                <label class="mb-3 flex cursor-pointer items-center gap-2.5">
+                    <input type="checkbox" name="sitemap_enabled" value="1" class="h-4 w-4 rounded accent-brand-600" {{ old('sitemap_enabled', $settings->sitemap_enabled) ? 'checked' : '' }}>
+                    <span class="text-sm font-bold text-slate-700">تولید خودکار sitemap.xml</span>
+                </label>
+
+                <label class="a-label">محتوای سفارشی robots.txt (اختیاری)</label>
+                <textarea name="robots_txt" dir="ltr" rows="6" class="a-input font-mono !text-xs" placeholder="خالی = پیش‌فرض هوشمند (اجازه کامل + ربات‌های AI + لینک Sitemap)">{{ old('robots_txt', $settings->robots_txt) }}</textarea>
+                <p class="a-hint">اگر خالی باشد، سیستم به‌صورت خودکار robots.txt بهینه (با مجوز ربات‌های هوش مصنوعی) تولید می‌کند.</p>
+            </div>
+
+            <hr class="my-6 border-slate-100">
+
+            <div class="mb-5">
+                <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
+                    <h4 class="text-sm font-black text-slate-600">فایل llms.txt — استاندارد llmstxt.org</h4>
+                    <div class="flex items-center gap-4">
+                        <a href="{{ url('/llms.txt') }}" target="_blank" class="a-badge bg-slate-100 text-slate-500 hover:text-brand-600">llms.txt <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i></a>
+                        <a href="{{ url('/llms-full.txt') }}" target="_blank" class="a-badge bg-slate-100 text-slate-500 hover:text-brand-600">llms-full.txt <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i></a>
+                    </div>
+                </div>
+
+                <label class="a-label">محتوای سفارشی llms.txt (اختیاری)</label>
+                <textarea name="llms_txt" rows="8" class="a-input font-mono !text-xs" placeholder="خالی = تولید خودکار از داده‌های سایت (معرفی، مهارت‌ها، نمونه‌کارها، تماس...)">{{ old('llms_txt', $settings->llms_txt) }}</textarea>
+                <p class="a-hint">اگر خالی باشد، سیستم به‌صورت خودکار فایل llms.txt را از محتوای واقعی رزومه (مهارت‌ها، نمونه‌کارها، اطلاعات تماس) می‌سازد و همیشه به‌روز نگه می‌دارد.</p>
+            </div>
+
+            <hr class="my-6 border-slate-100">
+
+            <div>
+                <h4 class="mb-3 text-sm font-black text-slate-600">داده ساختاریافته سفارشی (JSON-LD)</h4>
+                <label class="a-label">بلوک‌های JSON-LD اضافه (هر بلوک با یک خط خالی جدا شود)</label>
+                <textarea name="custom_jsonld" dir="ltr" rows="6" class="a-input font-mono !text-xs" placeholder="JSON-LD — بدون تگ script">{{ old('custom_jsonld', $settings->custom_jsonld) }}</textarea>
+                <p class="a-hint">مثلاً FAQPage، BreadcrumbList یا هر Schema دیگری. JSON تایپ‌شده بدون تگ script — تگ خودکار ساخته می‌شود.</p>
+            </div>
+        </div>
+
+        {{-- ═════════════════ سکشن تماس ═════════════════ --}}
         <div class="a-card p-6">
             <h3 class="mb-5 flex items-center gap-2 font-black text-slate-800">
                 <i class="fa-solid fa-paper-plane text-brand-600"></i> سکشن تماس
@@ -63,7 +220,7 @@
             </div>
         </div>
 
-        {{-- نمایش سکشن‌ها --}}
+        {{-- ═════════════════ نمایش سکشن‌ها ═════════════════ --}}
         <div class="a-card p-6">
             <h3 class="mb-2 flex items-center gap-2 font-black text-slate-800">
                 <i class="fa-solid fa-eye text-brand-600"></i> نمایش سکشن‌های صفحه اصلی
