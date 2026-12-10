@@ -128,12 +128,14 @@
     @endif
 
     {{--
-        ⚠️ نکته حیاتی: هرگز رشته‌ی "@context" را به‌صورت خام در فایل Blade ننویسید.
-        Blade پیش از اجرای PHP، یک اسکن متنی روی کل فایل انجام می‌دهد و "@context"
-        را با دایرکتیو داخلی Context لاراول (Illuminate Context) اشتباه می‌گیرد و
-        آن را با سورس PHP جایگزین می‌کند — همین باعث خراب‌شدن کامل JSON-LD در خروجی
-        سایت شما شده بود. راه‌حل: همیشه آن را به‌صورت "@@context" بنویسید تا Blade
-        فقط علامت @ را به‌صورت متن خام چاپ کند.
+        نکتهٔ مهم دربارهٔ کلیدهای JSON-LD در Blade (کلاید schema.org مثل "@context" و "@type"):
+        وقتی این کلیدها «داخل بلوک @php» ساخته می‌شوند، همیشه با یک @ بنویسید: '@context'.
+        علت: در Laravel (متد compileString)، اول storeUncompiledBlocks محتوای بلوک‌های
+        @php را جدا و به‌صورت placeholder ذخیره می‌کند و در پایان restoreRawContent
+        دقیقاً همان متن را دست‌نخورده برمی‌گرداند؛ یعنی اسکن دایرکتیوهای Blade هیچ‌وقت
+        محتوای بلوک @php را نمی‌بیند. اما اگر '@@context' بنویسید، هر دو @ به‌صورت
+        متن خام در JSON خروجی چاپ می‌شوند ("@@context") و کل Schema برای گوگل نامعتبر
+        می‌شود — این باگ واقعی در نسخهٔ قبلی کد وجود داشت و رفع شد.
     --}}
     {{-- ═════════════ Structured Data (JSON-LD) — کلید دیده‌شدن در جستجوی AI ═════════════ --}}
     @php
@@ -147,7 +149,7 @@
             ->all();
 
         $personSchema = [
-            '@@context' => 'https://schema.org',
+            '@context' => 'https://schema.org',
             '@type' => 'Person',
             'name' => $info->t('name'),
             'alternateName' => $info->name_en,
@@ -179,7 +181,7 @@
         }
 
         $websiteSchema = [
-            '@@context' => 'https://schema.org',
+            '@context' => 'https://schema.org',
             '@type' => 'WebSite',
             'name' => $settings->t('site_title'),
             'url' => $canonicalUrl,
@@ -189,7 +191,7 @@
 
         // ProfilePage — صفحه رزومه که درباره یک Person است؛ کلیدی برای موتورهای AI
         $profilePageSchema = [
-            '@@context' => 'https://schema.org',
+            '@context' => 'https://schema.org',
             '@type' => 'ProfilePage',
             'dateModified' => optional($info->updated_at)->toIso8601String(),
             'mainEntity' => $personSchema,

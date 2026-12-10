@@ -68,7 +68,7 @@
         ? 'مالونا (InstaShop) پلتفرم فروشگاه‌ساز اینستاگرامی است؛ فروشندگان پیج‌های اینستاگرامی با ثبت‌نام ساده و شمارهٔ موبایل، فروشگاه کامل با لینک اختصاصی روی دامنهٔ mallona.ir می‌گیرند: درگاه پرداخت امن ایرانی، کیف پول و تسویهٔ مستقیم به کارت بانکی، ارسال حرفه‌ای و گزارش فروش.'
         : 'Mallona (InstaShop) is an Instagram storefront builder: Instagram sellers sign up in seconds with just a mobile number and get a full store with a dedicated link on the mallona.ir domain — secure local payment gateways, wallet with direct card payout, professional shipping and sales reports.';
     $mallonaAppSchema = [
-        '@@context'            => 'https://schema.org',
+        '@context'            => 'https://schema.org',
         '@type'                => 'WebApplication',
         'name'                 => $isFa ? 'مالونا — InstaShop' : 'Mallona — InstaShop',
         'alternateName'        => 'InstaShop',
@@ -88,7 +88,7 @@
         'author'               => ['@type' => 'Person', 'name' => $info->t('name') ?: $info->name_en, 'url' => url()->current()],
     ];
     $mallonaHowtoSchema = [
-        '@@context'   => 'https://schema.org',
+        '@context'   => 'https://schema.org',
         '@type'       => 'HowTo',
         'name'        => $isFa ? '۴ قدم تا اولین فروش در مالونا' : 'Four steps to your first sale on Mallona',
         'description' => $isFa
@@ -105,7 +105,7 @@
         ], $mallonaSteps, array_keys($mallonaSteps)),
     ];
     $mallonaFaqSchema = [
-        '@@context'   => 'https://schema.org',
+        '@context'   => 'https://schema.org',
         '@type'       => 'FAQPage',
         'mainEntity'  => array_map(fn ($qa) => [
             '@type'          => 'Question',

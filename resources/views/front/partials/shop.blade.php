@@ -47,7 +47,7 @@
         ? 'آپدیت‌سنتر (UpdateCenter) مرجع خرید پکیج‌های آماده، پروژه‌های کامل تحت وب با سورس‌کد و قالب‌های حرفه‌ای است؛ دانلود فوری پس از پرداخت، نصب روی هاست شما، مستندات کامل فارسی و پشتیبانی فنی واقعی.'
         : 'UpdateCenter is the source for ready-made web packages, full web projects with clean source code and premium templates — instant download after checkout, installation on your own host, complete documentation and real technical support.';
     $shopStoreSchema = [
-        '@@context'       => 'https://schema.org',
+        '@context'       => 'https://schema.org',
         '@type'           => 'OnlineStore',
         'name'            => $isFa ? 'آپدیت‌سنتر — فروشگاه پروژه‌های آمادهٔ وب' : 'UpdateCenter — Ready Web Projects Store',
         'alternateName'   => 'UpdateCenter',
@@ -68,7 +68,7 @@
         ],
     ];
     $shopListSchema = [
-        '@@context'       => 'https://schema.org',
+        '@context'       => 'https://schema.org',
         '@type'           => 'ItemList',
         'name'            => $isFa ? 'محصولات پرفروش آپدیت‌سنتر' : 'UpdateCenter best-sellers',
         'itemListElement' => array_map(fn ($p, $i) => [
@@ -78,7 +78,7 @@
         ], array_values($shopProducts), array_keys(array_values($shopProducts))),
     ];
     $shopFaqSchema = [
-        '@@context'   => 'https://schema.org',
+        '@context'   => 'https://schema.org',
         '@type'       => 'FAQPage',
         'mainEntity'  => array_map(fn ($qa) => [
             '@type'          => 'Question',
