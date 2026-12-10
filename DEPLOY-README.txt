@@ -62,7 +62,9 @@ app/
  ├── Models/Setting.php                                  ← فیلد show_shop + پیش‌فرض‌ها
  ├── Support/ContentVersion.php                          ← نسخه‌گذاری محتوا برای کش‌ها
 bootstrap/app.php                                        ← ثبت میان‌افزار page-cache
-database/migrations/2025_01_01_000005_ga_snippet_and_shop_toggle.php   ← مایگریشن جدید (اجباری!)
+database/migrations/
+ ├── 2025_01_01_000005_ga_snippet_and_shop_toggle.php    ← مایگریشن (اجباری!)
+ └── 2025_01_01_000006_add_show_mallona_to_settings_table.php  ← مایگریشن جدید (اجباری!)
 public/
  ├── .htaccess                                           ← فشرده‌سازی Gzip + کش مرورگر
  ├── css/app.css                                         ← کامپایل مجدد (پنل بدون CDN تیلویند)
@@ -73,6 +75,7 @@ resources/
  ├── views/admin/profile/edit.blade.php                  ← صفحه «حساب کاربری مدیر»
  ├── views/admin/settings/edit.blade.php                 ← رفع باگ دکمهٔ ذخیره + فیلدهای GA متن‌کامل
  ├── views/front/partials/shop.blade.php                 ← سکشن «فروشگاه آپدیت‌سنتر» زیر دربارهٔ من
+ ├── views/front/partials/mallona.blade.php              ← سکشن معرفی Mallona زیر فروشگاه (جدید)
  ├── views/front/home.blade.php، front/partials/hero.blade.php
  ├── views/layouts/{app,admin,guest-lite}.blade.php      ← GA بعد از head + منابع لوکال + منوی فروشگاه
 routes/web.php                                           ← مسیرهای پروفایل/نگهداری/کش
@@ -86,5 +89,8 @@ tailwind.config.js                                       ← پالت کامل �
   • فیلدهای GA/GTM بدون ارور ۵۰ کاراکتری — هم شناسه می‌گیرند، هم کل کد اسکریپت
   • sitemap.xml خودکار ساخته می‌شود
   • سکشن «فروشگاه آپدیت‌سنتر» زیر «دربارهٔ من» ظاهر می‌شود (از پنل قابل خاموش‌کردن است)
+  • سکشن «معرفی Mallona» زیر فروشگاه ظاهر می‌شود — معرفی خفن پلتفرم فروش اینستاگرامی
+    با موکاپ گوشی، انیمیشن و دکمه‌های «شروع رایگان فروشندگی» و «دیدن فروشگاه‌های فعال»
+    (از پنل ← تنظیمات ← نمایش سکشن‌ها قابل خاموش/روشن است)
   • سرعت صفحهٔ اصلی چند برابر (کش کامل + فونت‌های لوکال + فشرده‌سازی)
   • منوی «حساب کاربری مدیر» برای ویرایش نام/ایمیل و تغییر رمز عبور
