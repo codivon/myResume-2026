@@ -24,7 +24,8 @@
             </h1>
 
             <h2 class="mb-6 flex flex-wrap items-center gap-x-3 text-xl font-extrabold text-slate-400 md:text-2xl">
-                <span id="typing-text" class="bg-gradient-to-l from-brand-300 to-sky-400 bg-clip-text text-transparent"></span>
+                {{-- متن استاتیک سئو: اولین عنوان شغلی در HTML خام — JS هنگام اجرا جایگزین می‌کند --}}
+                <span id="typing-text" class="bg-gradient-to-l from-brand-300 to-sky-400 bg-clip-text text-transparent">{{ $info->jobTitles()[0] ?? '' }}</span>
                 <span class="typing-cursor"></span>
             </h2>
 
