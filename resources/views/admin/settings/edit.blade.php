@@ -46,6 +46,72 @@
             </div>
         </div>
 
+        {{-- ═════════════════ برندینگ: لوگو و فاوآیکون ═════════════════ --}}
+        <div class="a-card p-6">
+            <h3 class="mb-1 flex items-center gap-2 font-black text-slate-800">
+                <i class="fa-solid fa-palette text-brand-600"></i> برندینگ سایت (لوگو و فاوآیکون)
+            </h3>
+            <p class="mb-5 text-xs text-slate-400">اگر خالی باشد، لوگوی پیش‌فرض قالب (seal + weblak) و فاوآیکون پیش‌فرض نمایش داده می‌شود.</p>
+
+            <div class="grid gap-8 md:grid-cols-2">
+                {{-- لوگو --}}
+                <div>
+                    <h4 class="mb-3 text-sm font-black text-slate-600">لوگوی سایت</h4>
+                    <p class="mb-3 text-xs text-slate-400">در هدر و فوتر صفحه اصلی استفاده می‌شود. پس‌زمینه شفاف (PNG/SVG/WebP) — ارتفاع پیشنهادی حداقل ۸۸px.</p>
+                    <div class="flex flex-wrap items-center gap-4">
+                        <div class="flex h-20 w-44 items-center justify-center rounded-xl border border-slate-200 bg-navy-900 p-2">
+                            @if ($settings->logo)
+                                <img id="logo-preview" src="{{ asset($settings->logo) }}" alt="لوگوی سایت" class="max-h-16 max-w-full object-contain">
+                            @else
+                                <span id="logo-preview" class="text-xs text-slate-500">لوگوی پیش‌فرض قالب</span>
+                            @endif
+                        </div>
+                        <div class="flex flex-col gap-2">
+                            <label class="a-btn-ghost cursor-pointer !px-4 !py-2 text-xs">
+                                <i class="fa-solid fa-image"></i> انتخاب لوگو
+                                <input type="file" name="logo" accept="image/jpeg,image/png,image/webp,image/svg+xml" class="hidden" data-preview="logo-preview">
+                            </label>
+                            @if ($settings->logo)
+                                <label class="flex cursor-pointer items-center gap-2 text-xs font-bold text-red-500">
+                                    <input type="checkbox" name="logo_remove" value="1" class="h-4 w-4 rounded accent-red-500">
+                                    حذف لوگوی فعلی
+                                </label>
+                            @endif
+                        </div>
+                    </div>
+                    @error('logo')<p class="a-error">{{ $message }}</p>@enderror
+                </div>
+
+                {{-- فاوآیکون --}}
+                <div>
+                    <h4 class="mb-3 text-sm font-black text-slate-600">فاوآیکون (Favicon)</h4>
+                    <p class="mb-3 text-xs text-slate-400">آیکون کنار آدرس سایت در مرورگر و تب‌ها — فرمت .ico یا .png مربعی ۵۱۲×۵۱۲ (بدون تبدیل، همان‌طور ذخیره می‌شود).</p>
+                    <div class="flex flex-wrap items-center gap-4">
+                        <div class="flex h-20 w-44 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 p-2">
+                            @if ($settings->favicon)
+                                <img id="favicon-preview" src="{{ asset($settings->favicon) }}" alt="فاوآیکون" class="h-14 w-14 object-contain">
+                            @else
+                                <span id="favicon-preview" class="text-xs text-slate-400">فاوآیکون پیش‌فرض قالب</span>
+                            @endif
+                        </div>
+                        <div class="flex flex-col gap-2">
+                            <label class="a-btn-ghost cursor-pointer !px-4 !py-2 text-xs">
+                                <i class="fa-solid fa-star-of-life"></i> انتخاب فاوآیکون
+                                <input type="file" name="favicon" accept=".ico,image/x-icon,image/png,image/svg+xml,image/webp" class="hidden" data-preview="favicon-preview">
+                            </label>
+                            @if ($settings->favicon)
+                                <label class="flex cursor-pointer items-center gap-2 text-xs font-bold text-red-500">
+                                    <input type="checkbox" name="favicon_remove" value="1" class="h-4 w-4 rounded accent-red-500">
+                                    حذف فاوآیکون فعلی
+                                </label>
+                            @endif
+                        </div>
+                    </div>
+                    @error('favicon')<p class="a-error">{{ $message }}</p>@enderror
+                </div>
+            </div>
+        </div>
+
         {{-- ═════════════════ سئو ═════════════════ --}}
         <div class="a-card p-6">
             <h3 class="mb-1 flex items-center gap-2 font-black text-slate-800">
@@ -242,6 +308,77 @@
                         <input type="checkbox" name="{{ $key }}" value="1" class="h-5 w-5 rounded accent-brand-600" {{ old($key, $settings->{$key}) ? 'checked' : '' }}>
                     </label>
                 @endforeach
+            </div>
+        </div>
+
+        {{-- ═════════════════ نگهداری و به‌روزرسانی سیستم ═════════════════ --}}
+        <div class="a-card p-6">
+            <h3 class="mb-1 flex items-center gap-2 font-black text-slate-800">
+                <i class="fa-solid fa-screwdriver-wrench text-brand-600"></i> نگهداری و به‌روزرسانی سیستم
+            </h3>
+            <p class="mb-5 text-xs text-slate-400">پس از آپلود کدهای جدید روی هاست (بدون SSH) از همین‌جا دیتابیس را به‌روز کنید — ساخت جدول جدید، افزودن فیلد جدید و پاکسازی کش‌ها.</p>
+
+            {{-- وضعیت مایگریشن‌ها --}}
+            @if (count($pendingMigrations) > 0)
+                <div class="mb-4 rounded-2xl border border-amber-300 bg-amber-50 p-4">
+                    <p class="mb-2 flex items-center gap-2 text-sm font-black text-amber-700">
+                        <i class="fa-solid fa-database"></i>
+                        {{ count($pendingMigrations) }} مایگریشن در انتظار اجرا است
+                    </p>
+                    <ul class="mb-4 list-inside list-disc space-y-0.5 font-mono text-[11px] leading-relaxed text-amber-800">
+                        @foreach ($pendingMigrations as $migration)
+                            <li>{{ $migration }}</li>
+                        @endforeach
+                    </ul>
+                    <p class="mb-4 text-xs text-amber-700">
+                        جدول جدید یا فیلد جدیدی که کدهای تازه اضافه می‌کنند، تا زمان اجرای این دکمه در دیتابیس ساخته نمی‌شود و ممکن است سایت خطا بدهد.
+                    </p>
+                    <form method="POST" action="{{ route('admin.maintenance.migrate') }}" onsubmit="this.querySelector('button').disabled=true;this.querySelector('button').innerHTML='در حال اجرا…';">
+                        @csrf
+                        <button type="submit" class="a-btn-primary !bg-amber-600 shadow-amber-600/30 hover:!bg-amber-700">
+                            <i class="fa-solid fa-play"></i> اجرای مایگریشن‌ها (به‌روزرسانی دیتابیس)
+                        </button>
+                    </form>
+                </div>
+            @else
+                <div class="mb-4 flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-3.5 text-sm font-bold text-emerald-700">
+                    <i class="fa-solid fa-circle-check text-lg"></i>
+                    دیتابیس به‌روز است — همه مایگریشن‌ها اجرا شده‌اند.
+                </div>
+            @endif
+
+            <div class="grid gap-4 md:grid-cols-2">
+                {{-- پاکسازی کش --}}
+                <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                    <h4 class="mb-1.5 flex items-center gap-2 text-sm font-black text-slate-700">
+                        <i class="fa-solid fa-broom text-brand-600"></i> پاکسازی کش‌ها
+                    </h4>
+                    <p class="mb-3 text-xs leading-relaxed text-slate-400">
+                        اگر بعد از آپلود کد جدید، تغییرات را نمی‌بینید یا خطای «view not found» گرفتید، کش‌های config، route، view و cache را پاک کنید.
+                    </p>
+                    <form method="POST" action="{{ route('admin.maintenance.cache') }}" onsubmit="this.querySelector('button').disabled=true;this.querySelector('button').innerHTML='در حال پاکسازی…';">
+                        @csrf
+                        <button type="submit" class="a-btn-ghost !px-4 !py-2 text-xs">
+                            <i class="fa-solid fa-bolt"></i> پاکسازی همه کش‌ها
+                        </button>
+                    </form>
+                </div>
+
+                {{-- لینک storage --}}
+                <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                    <h4 class="mb-1.5 flex items-center gap-2 text-sm font-black text-slate-700">
+                        <i class="fa-solid fa-link text-brand-600"></i> لینک پوشه storage
+                    </h4>
+                    <p class="mb-3 text-xs leading-relaxed text-slate-400">
+                        اگر تصاویر آپلودی (آواتار، نمونه‌کار، لوگو) نمایش داده نمی‌شوند، این دکمه symlink پوشه storage را می‌سازد.
+                    </p>
+                    <form method="POST" action="{{ route('admin.maintenance.storage') }}" onsubmit="this.querySelector('button').disabled=true;this.querySelector('button').innerHTML='در حال ساخت…';">
+                        @csrf
+                        <button type="submit" class="a-btn-ghost !px-4 !py-2 text-xs">
+                            <i class="fa-solid fa-folder-open"></i> ساخت / بررسی storage:link
+                        </button>
+                    </form>
+                </div>
             </div>
         </div>
 

@@ -75,8 +75,17 @@
     @endif
 
     {{-- ═════════════ آیکون‌ها ═════════════ --}}
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%230b1220'/><text x='50' y='68' font-size='52' font-family='Arial' font-weight='bold' text-anchor='middle' fill='%232dd4bf'>M</text></svg>">
-    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%230b1220'/><text x='50' y='68' font-size='52' font-family='Arial' font-weight='bold' text-anchor='middle' fill='%232dd4bf'>M</text></svg>">
+    @php
+        // فاوآیکون اختصاصی ادمین یا پیش‌فرض قالب (حرف اول برند)
+        $faviconUrl   = !empty($settings->favicon) ? asset($settings->favicon) : null;
+        $defaultIcon  = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='24' fill='%230b1220'/><text x='50' y='68' font-size='52' font-family='Arial' font-weight='bold' text-anchor='middle' fill='%232dd4bf'>M</text></svg>";
+    @endphp
+    <link rel="icon" href="{{ $faviconUrl ?? $defaultIcon }}">
+    @if ($faviconUrl)
+        <link rel="apple-touch-icon" href="{{ $faviconUrl }}">
+    @else
+        <link rel="apple-touch-icon" href="{{ $defaultIcon }}">
+    @endif
 
     {{--
         ⚠️ نکته حیاتی: هرگز رشته‌ی "@context" را به‌صورت خام در فایل Blade ننویسید.
@@ -305,6 +314,9 @@
         <a href="{{ route('home', ['locale' => app()->getLocale()]) }}"
            class="flex h-11  items-center justify-center rounded-2xl from-brand-400 to-sky-500 text-base font-black text-navy-950 shadow-lg transition hover:scale-105 dir-ltr"
            aria-label="{{ $info->t('name') }}">
+            @if (!empty($settings->logo))
+                <img src="{{ asset($settings->logo) }}" alt="{{ $info->t('name') }} | {{ $info->t('job_title') }}" class="h-11 w-auto object-contain" loading="eager">
+            @else
             <svg width="180" height="44" viewBox="0 0 180 44" xmlns="http://www.w3.org/2000/svg" style="margin-right: -70px" role="img" aria-label="{{ $info->t('name') }} logo">
                 <defs>
                     <linearGradient id="sealGrad3" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -327,6 +339,7 @@
                     <tspan fill="#F4EFE4">web</tspan><tspan fill="#E0AC4E">lak</tspan>
                 </text>
             </svg>
+            @endif
         </a>
 
         {{-- لینک‌ها --}}
@@ -397,6 +410,9 @@
         <a href="{{ route('home', ['locale' => app()->getLocale()]) }}"
            class="flex h-12 items-center justify-center rounded-2xl from-brand-400 to-sky-500 text-lg font-black text-navy-950 dir-ltr"
            aria-label="{{ $info->t('name') }}">
+            @if (!empty($settings->logo))
+                <img src="{{ asset($settings->logo) }}" alt="{{ $info->t('name') }} | {{ $info->t('job_title') }}" class="h-12 w-auto object-contain" loading="lazy">
+            @else
             <svg width="180" height="44" viewBox="0 0 180 44" xmlns="http://www.w3.org/2000/svg" style="margin-right: -53px" role="img" aria-label="{{ $info->t('name') }} logo">
                 <defs>
                     <linearGradient id="sealGrad4" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -419,6 +435,7 @@
                     <tspan fill="#F4EFE4">web</tspan><tspan fill="#E0AC4E">lak</tspan>
                 </text>
             </svg>
+            @endif
         </a>
 
         <div class="flex items-center gap-2">

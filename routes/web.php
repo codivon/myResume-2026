@@ -93,6 +93,16 @@ Route::prefix('admin')
         // تنظیمات سایت
         Route::get('settings', [Admin\SettingController::class, 'edit'])->name('settings.edit');
         Route::put('settings', [Admin\SettingController::class, 'update'])->name('settings.update');
+
+        // حساب کاربری مدیر (ویرایش اطلاعات خود + تغییر رمز عبور)
+        Route::get('profile',  [Admin\ProfileController::class, 'edit'])->name('profile.edit');
+        Route::put('profile',  [Admin\ProfileController::class, 'update'])->name('profile.update');
+        Route::put('profile/password', [Admin\ProfileController::class, 'updatePassword'])->name('profile.password');
+
+        // نگهداری و به‌روزرسانی سیستم (مایگریشن، کش، storage) — از خود پنل برای هاست بدون SSH
+        Route::post('maintenance/migrate',  [Admin\SettingController::class, 'runMigrations'])->name('maintenance.migrate');
+        Route::post('maintenance/cache',    [Admin\SettingController::class, 'clearCaches'])->name('maintenance.cache');
+        Route::post('maintenance/storage',  [Admin\SettingController::class, 'storageLink'])->name('maintenance.storage');
     });
 
 // ───────────────────── روت‌های Auth (Breeze) را نگه دارید ──────────────────

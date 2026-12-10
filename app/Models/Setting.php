@@ -20,6 +20,8 @@ class Setting extends Model
         'meta_keywords',
         'meta_keywords_en',
         'og_image',
+        'logo',
+        'favicon',
         'footer_text',
         'footer_text_en',
         'contact_intro',

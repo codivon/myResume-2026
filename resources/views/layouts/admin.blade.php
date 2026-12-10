@@ -6,6 +6,10 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'پنل مدیریت') | {{ \App\Models\Setting::current()->site_title }}</title>
 
+    @if (\App\Models\Setting::current()->favicon)
+        <link rel="icon" type="image/png" href="{{ asset(\App\Models\Setting::current()->favicon) }}">
+    @endif
+
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -133,8 +137,12 @@
                     <i class="fa-solid fa-share-nodes w-5 text-center"></i> شبکه‌های اجتماعی
                 </a>
                 <a href="{{ route('admin.settings.edit') }}"
-                   class="a-menu-link {{ request()->routeIs('admin.settings.*') ? 'bg-brand-600/15 text-brand-300' : 'text-slate-400 hover:bg-white/5 hover:text-white' }}">
+                   class="a-menu-link {{ request()->routeIs('admin.settings.*') || request()->routeIs('admin.maintenance.*') ? 'bg-brand-600/15 text-brand-300' : 'text-slate-400 hover:bg-white/5 hover:text-white' }}">
                     <i class="fa-solid fa-gear w-5 text-center"></i> تنظیمات سایت
+                </a>
+                <a href="{{ route('admin.profile.edit') }}"
+                   class="a-menu-link {{ request()->routeIs('admin.profile.*') ? 'bg-brand-600/15 text-brand-300' : 'text-slate-400 hover:bg-white/5 hover:text-white' }}">
+                    <i class="fa-solid fa-id-badge w-5 text-center"></i> حساب کاربری مدیر
                 </a>
             </div>
         </div>
@@ -143,13 +151,15 @@
     {{-- کاربر و خروج --}}
     <div class="border-t border-white/10 px-4 py-4">
         <div class="mb-3 flex items-center gap-3 px-2">
-            <div class="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-sm font-bold text-white">
-                {{ mb_substr(auth()->user()->name ?? 'A', 0, 1) }}
-            </div>
-            <div class="min-w-0">
-                <p class="truncate text-sm font-bold text-white">{{ auth()->user()->name }}</p>
-                <p class="truncate text-[11px] text-slate-400">{{ auth()->user()->email }}</p>
-            </div>
+            <a href="{{ route('admin.profile.edit') }}" class="flex min-w-0 flex-1 items-center gap-3" title="حساب کاربری مدیر">
+                <div class="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 text-sm font-bold text-white">
+                    {{ mb_substr(auth()->user()->name ?? 'A', 0, 1) }}
+                </div>
+                <div class="min-w-0">
+                    <p class="truncate text-sm font-bold text-white">{{ auth()->user()->name }}</p>
+                    <p class="truncate text-[11px] text-slate-400">{{ auth()->user()->email }}</p>
+                </div>
+            </a>
         </div>
         <form method="POST" action="{{ route('logout') }}">
             @csrf
@@ -182,6 +192,26 @@
             <div class="mb-6 flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-3.5 text-sm font-bold text-emerald-700">
                 <i class="fa-solid fa-circle-check text-lg"></i>
                 <span>{{ session('success') }}</span>
+            </div>
+        @endif
+
+        {{-- خطای عملیات نگهداری --}}
+        @if(session('maintenance_error'))
+            <div class="mb-6 rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-700">
+                <p class="flex items-center gap-2 font-black">
+                    <i class="fa-solid fa-triangle-exclamation"></i> خطا
+                </p>
+                <pre class="mt-2 whitespace-pre-wrap break-words font-mono text-xs leading-relaxed">{{ session('maintenance_error') }}</pre>
+            </div>
+        @endif
+
+        {{-- خروجی عملیات نگهداری --}}
+        @if(session('maintenance_output'))
+            <div class="mb-6 rounded-2xl border border-slate-200 bg-navy-900 px-5 py-4 text-slate-200">
+                <p class="mb-2 flex items-center gap-2 text-xs font-black text-brand-300">
+                    <i class="fa-solid fa-terminal"></i> خروجی عملیات
+                </p>
+                <pre class="whitespace-pre-wrap break-words font-mono text-[11px] leading-relaxed">{{ session('maintenance_output') }}</pre>
             </div>
         @endif
 
