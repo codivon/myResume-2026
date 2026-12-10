@@ -10,39 +10,9 @@
         <link rel="icon" type="image/png" href="{{ asset(\App\Models\Setting::current()->favicon) }}">
     @endif
 
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        navy: { 700: '#182444', 800: '#111a2e', 900: '#0b1220', 950: '#070d1a' },
-                        brand: { 50: '#f0fdfa', 100: '#ccfbf1', 300: '#5eead4', 400: '#2dd4bf', 500: '#14b8a6', 600: '#0d9488', 700: '#0f766e' },
-                    },
-                    fontFamily: { sans: ['Vazirmatn', 'ui-sans-serif', 'system-ui', 'sans-serif'] },
-                }
-            }
-        }
-    </script>
-
-    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-
-    <style type="text/tailwindcss">
-        .a-card    { @apply bg-white rounded-2xl shadow-sm border border-slate-200; }
-        .a-input   { @apply w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-800 placeholder-slate-400 outline-none transition focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15; }
-        .a-label   { @apply block text-sm font-bold text-slate-700 mb-1.5; }
-        .a-hint    { @apply text-xs text-slate-400 mt-1.5 leading-relaxed; }
-        .a-error   { @apply text-xs text-red-500 mt-1 font-medium; }
-        .a-btn     { @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold transition select-none; }
-        .a-btn-primary  { @apply a-btn bg-brand-600 text-white hover:bg-brand-700 shadow-sm shadow-brand-600/30; }
-        .a-btn-ghost    { @apply a-btn bg-slate-100 text-slate-600 hover:bg-slate-200; }
-        .a-btn-danger   { @apply a-btn bg-red-50 text-red-600 hover:bg-red-100 border border-red-200; }
-        .a-badge   { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-bold; }
-        .a-badge-on  { @apply a-badge bg-emerald-50 text-emerald-600 border border-emerald-200; }
-        .a-badge-off { @apply a-badge bg-slate-100 text-slate-500 border border-slate-200; }
-        .a-menu-link { @apply flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-medium transition; }
-    </style>
+    {{-- ═════════ CSS و فونت سلف‌هاست — بدون CDN خارجی (سرعت پنل) ═════════ --}}
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ filemtime(public_path('css/app.css')) }}">
+    <link rel="stylesheet" href="{{ asset('fonts/fontawesome/css/all.min.css') }}?v={{ filemtime(public_path('fonts/fontawesome/css/all.min.css')) }}">
 
     <style>
         /* اسکرول‌بار سفارشی */

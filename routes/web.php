@@ -46,7 +46,7 @@ Route::get('/lang/{locale}', function (string $locale) {
 // ───────────────────────────── فرانت (دوزبانه) ─────────────────────────────
 Route::prefix('{locale}')
     ->whereIn('locale', ['fa', 'en'])
-    ->middleware(SetLocale::class)
+    ->middleware([SetLocale::class, 'page-cache'])
     ->group(function () {
         Route::get('/', [HomeController::class, 'index'])->name('home');
         // محدودیت ضد اسپم: حداکثر ۱۰ ارسال فرم در دقیقه برای هر IP

@@ -184,6 +184,7 @@ class PanelFeaturesTest extends TestCase
             'meta_keywords_en'    => 'Mahdi Yousefi, web developer, site designer',
             'sitemap_enabled'     => '1',
             'show_about'          => '1',
+            'show_shop'           => '1',
             'show_experience'     => '1',
             'show_education'      => '1',
             'show_skills'         => '1',
@@ -191,5 +192,106 @@ class PanelFeaturesTest extends TestCase
             'show_testimonials'   => '1',
             'show_contact'        => '1',
         ];
+    }
+
+    // ═══════════ کد گوگل آنالیتیکس: شناسه یا snippet کامل ═══════════
+
+    public function test_ga_snippet_is_saved_and_injected_right_after_head(): void
+    {
+        $snippet = '<!-- Google tag (gtag.js) --> <script async src="https://www.googletagmanager.com/gtag/js?id=G-TEST123456"></script> <script>window.dataLayer=window.dataLayer||[];</script>';
+
+        $this->actingAs($this->admin)
+            ->post(route('admin.settings.update'), array_merge($this->validSettingsPayload(), [
+                '_method'              => 'PUT',
+                'google_analytics_id'  => $snippet,
+            ]))
+            ->assertRedirect();
+
+        $this->assertStringContainsString('G-TEST123456', (string) Setting::first()->google_analytics_id);
+
+        $response = $this->get(route('home', ['locale' => 'fa']))->assertOk();
+        $html = $response->getContent();
+
+        // snippet کامل باید عیناً تزریق شود و «درست بعد از تگ head» باشد
+        $this->assertStringContainsString('gtag/js?id=G-TEST123456', $html);
+        $headPos  = stripos($html, '<head>');
+        $gaPos    = stripos($html, 'gtag/js?id=G-TEST123456');
+        $this->assertNotFalse($headPos);
+        $this->assertNotFalse($gaPos);
+        $this->assertLessThan(600, $gaPos - $headPos, 'GA snippet must sit at the very top of <head>');
+    }
+
+    public function test_ga_bare_id_builds_gtag_block(): void
+    {
+        Setting::first()->update(['google_analytics_id' => 'G-ABC1234567']);
+
+        $this->get(route('home', ['locale' => 'fa']))
+            ->assertOk()
+            ->assertSee('googletagmanager.com/gtag/js?id=G-ABC1234567', false);
+    }
+
+    public function test_gtm_bare_id_injects_head_script_and_noscript(): void
+    {
+        Setting::first()->update(['google_tag_manager_id' => 'GTM-WWZ352NT']);
+
+        $html = $this->get(route('home', ['locale' => 'fa']))
+            ->assertOk()
+            ->getContent();
+
+        $this->assertStringContainsString("gtm.js?id='+i+dl", $html);
+        $this->assertStringContainsString('googletagmanager.com/ns.html?id=GTM-WWZ352NT', $html);
+    }
+
+    // ═══════════ سکشن فروشگاه (آپدیت‌سنتر) ═══════════
+
+    public function test_shop_section_renders_below_about(): void
+    {
+        $html = $this->get(route('home', ['locale' => 'fa']))
+            ->assertOk()
+            ->getContent();
+
+        $aboutPos = stripos($html, 'id="about"');
+        $shopPos  = stripos($html, 'id="shop"');
+        $this->assertNotFalse($aboutPos);
+        $this->assertNotFalse($shopPos);
+        $this->assertGreaterThan($aboutPos, $shopPos, 'shop section must come after about');
+        $this->assertStringContainsString('update.weblak.ir', $html);
+    }
+
+    public function test_shop_section_can_be_hidden(): void
+    {
+        Setting::first()->update(['show_shop' => false]);
+
+        $this->get(route('home', ['locale' => 'fa']))
+            ->assertOk()
+            ->assertDontSee('id="shop"', false);
+    }
+
+    // ═══════════ کش صفحات فرانت ═══════════
+
+    public function test_front_page_cache_serves_second_hit(): void
+    {
+        config(['page-cache.enabled' => true, 'cache.default' => 'array']);
+
+        $first = $this->get(route('home', ['locale' => 'fa']))->assertOk();
+        $this->assertSame('miss', $first->headers->get('X-Page-Cache'), 'first visit must populate the cache');
+
+        // بازدید دوم باید از کش بیاید و محتوای یکسان بدهد
+        $second = $this->get(route('home', ['locale' => 'fa']))->assertOk();
+        $this->assertSame('hit', $second->headers->get('X-Page-Cache'));
+        $this->assertSame($first->getContent(), $second->getContent());
+    }
+
+    public function test_contact_form_csrf_token_is_fresh_on_cached_page(): void
+    {
+        config(['page-cache.enabled' => true, 'cache.default' => 'array']);
+
+        // پر کردن کش
+        $this->get(route('home', ['locale' => 'fa']))->assertOk();
+
+        // در بازدید بعدی، توکن CSRF داخل صفحه باید با توکن سشن تازه یکی باشد
+        // (فرم تماس نباید به‌خاطر کش 419 بگیرد)
+        $html = $this->get(route('home', ['locale' => 'fa']))->assertOk()->getContent();
+        $this->assertStringContainsString(csrf_token(), $html);
     }
 }

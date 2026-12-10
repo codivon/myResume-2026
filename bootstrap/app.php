@@ -18,6 +18,11 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // مهمان‌ها به صفحه ورود
         $middleware->redirectGuestsTo('/login');
+
+        // کش کامل صفحات فرانت — با هر تغییر در پنل خودکار بازسازی می‌شود
+        $middleware->alias([
+            'page-cache' => \App\Http\Middleware\CachePage::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

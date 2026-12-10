@@ -183,17 +183,18 @@
             <hr class="my-6 border-slate-100">
 
             <h4 class="mb-3 text-sm font-black text-slate-600">ابزارهای آماری و ردیابی</h4>
+            <p class="mb-3 text-xs text-slate-400">هر دو فیلد هم شناسهٔ کوتاه (مثل <code class="rounded bg-slate-100 px-1">G-ABC123</code>) قبول می‌کنند و هم <b>کل کد اسکریپت</b> — هرچه گوگل به شما داد را کامل paste کنید؛ سیستم خودکار تشخیص می‌دهد و درست بعد از تگ <code class="rounded bg-slate-100 px-1">&lt;head&gt;</code> تزریق می‌کند.</p>
             <div class="grid gap-5 md:grid-cols-2">
                 <div>
-                    <label class="a-label">Google Analytics 4 (GA4)</label>
-                    <input type="text" name="google_analytics_id" dir="ltr" value="{{ old('google_analytics_id', $settings->google_analytics_id) }}" class="a-input" placeholder="G-XXXXXXXXXX">
-                    <p class="a-hint">شناسه اندازه‌گیری GA4 — با پر کردن این فیلد کد gtag.js خودکار در همه صفحات قرار می‌گیرد.</p>
+                    <label class="a-label">کد Google Analytics (gtag.js)</label>
+                    <textarea name="google_analytics_id" dir="ltr" rows="5" class="a-input font-mono !text-xs" placeholder="&lt;!-- Google tag (gtag.js) --&gt;&lt;script async src=...&gt;...&lt;/script&gt; یا فقط شناسه: G-XXXXXXXXXX">{{ old('google_analytics_id', $settings->google_analytics_id) }}</textarea>
+                    <p class="a-hint">snippet کامل GA4 یا فقط شناسهٔ اندازه‌گیری — تزریق در ابتدای head.</p>
                     @error('google_analytics_id')<p class="a-error">{{ $message }}</p>@enderror
                 </div>
                 <div>
-                    <label class="a-label">Google Tag Manager</label>
-                    <input type="text" name="google_tag_manager_id" dir="ltr" value="{{ old('google_tag_manager_id', $settings->google_tag_manager_id) }}" class="a-input" placeholder="GTM-XXXXXXX">
-                    <p class="a-hint">شناسه کانتینر GTM — تگ اسکریپت و noscript خودکار تزریق می‌شود.</p>
+                    <label class="a-label">کد Google Tag Manager</label>
+                    <textarea name="google_tag_manager_id" dir="ltr" rows="5" class="a-input font-mono !text-xs" placeholder="&lt;script&gt;(function(w,d,s,l,i){...})(window,document,...)&lt;/script&gt; یا فقط شناسه: GTM-XXXXXXX">{{ old('google_tag_manager_id', $settings->google_tag_manager_id) }}</textarea>
+                    <p class="a-hint">snippet کامل GTM یا فقط شناسهٔ کانتینر — تزریق در ابتدای head و noscript در ابتدای body.</p>
                     @error('google_tag_manager_id')<p class="a-error">{{ $message }}</p>@enderror
                 </div>
             </div>
@@ -296,6 +297,7 @@
             <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach ([
                     'show_about'        => 'درباره من',
+                    'show_shop'         => 'فروشگاه آپدیت‌سنتر',
                     'show_experience'   => 'تجربه‌های کاری',
                     'show_education'    => 'تحصیلات',
                     'show_skills'       => 'مهارت‌ها',
@@ -311,81 +313,84 @@
             </div>
         </div>
 
-        {{-- ═════════════════ نگهداری و به‌روزرسانی سیستم ═════════════════ --}}
-        <div class="a-card p-6">
-            <h3 class="mb-1 flex items-center gap-2 font-black text-slate-800">
-                <i class="fa-solid fa-screwdriver-wrench text-brand-600"></i> نگهداری و به‌روزرسانی سیستم
-            </h3>
-            <p class="mb-5 text-xs text-slate-400">پس از آپلود کدهای جدید روی هاست (بدون SSH) از همین‌جا دیتابیس را به‌روز کنید — ساخت جدول جدید، افزودن فیلد جدید و پاکسازی کش‌ها.</p>
-
-            {{-- وضعیت مایگریشن‌ها --}}
-            @if (count($pendingMigrations) > 0)
-                <div class="mb-4 rounded-2xl border border-amber-300 bg-amber-50 p-4">
-                    <p class="mb-2 flex items-center gap-2 text-sm font-black text-amber-700">
-                        <i class="fa-solid fa-database"></i>
-                        {{ count($pendingMigrations) }} مایگریشن در انتظار اجرا است
-                    </p>
-                    <ul class="mb-4 list-inside list-disc space-y-0.5 font-mono text-[11px] leading-relaxed text-amber-800">
-                        @foreach ($pendingMigrations as $migration)
-                            <li>{{ $migration }}</li>
-                        @endforeach
-                    </ul>
-                    <p class="mb-4 text-xs text-amber-700">
-                        جدول جدید یا فیلد جدیدی که کدهای تازه اضافه می‌کنند، تا زمان اجرای این دکمه در دیتابیس ساخته نمی‌شود و ممکن است سایت خطا بدهد.
-                    </p>
-                    <form method="POST" action="{{ route('admin.maintenance.migrate') }}" onsubmit="this.querySelector('button').disabled=true;this.querySelector('button').innerHTML='در حال اجرا…';">
-                        @csrf
-                        <button type="submit" class="a-btn-primary !bg-amber-600 shadow-amber-600/30 hover:!bg-amber-700">
-                            <i class="fa-solid fa-play"></i> اجرای مایگریشن‌ها (به‌روزرسانی دیتابیس)
-                        </button>
-                    </form>
-                </div>
-            @else
-                <div class="mb-4 flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-3.5 text-sm font-bold text-emerald-700">
-                    <i class="fa-solid fa-circle-check text-lg"></i>
-                    دیتابیس به‌روز است — همه مایگریشن‌ها اجرا شده‌اند.
-                </div>
-            @endif
-
-            <div class="grid gap-4 md:grid-cols-2">
-                {{-- پاکسازی کش --}}
-                <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-                    <h4 class="mb-1.5 flex items-center gap-2 text-sm font-black text-slate-700">
-                        <i class="fa-solid fa-broom text-brand-600"></i> پاکسازی کش‌ها
-                    </h4>
-                    <p class="mb-3 text-xs leading-relaxed text-slate-400">
-                        اگر بعد از آپلود کد جدید، تغییرات را نمی‌بینید یا خطای «view not found» گرفتید، کش‌های config، route، view و cache را پاک کنید.
-                    </p>
-                    <form method="POST" action="{{ route('admin.maintenance.cache') }}" onsubmit="this.querySelector('button').disabled=true;this.querySelector('button').innerHTML='در حال پاکسازی…';">
-                        @csrf
-                        <button type="submit" class="a-btn-ghost !px-4 !py-2 text-xs">
-                            <i class="fa-solid fa-bolt"></i> پاکسازی همه کش‌ها
-                        </button>
-                    </form>
-                </div>
-
-                {{-- لینک storage --}}
-                <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-                    <h4 class="mb-1.5 flex items-center gap-2 text-sm font-black text-slate-700">
-                        <i class="fa-solid fa-link text-brand-600"></i> لینک پوشه storage
-                    </h4>
-                    <p class="mb-3 text-xs leading-relaxed text-slate-400">
-                        اگر تصاویر آپلودی (آواتار، نمونه‌کار، لوگو) نمایش داده نمی‌شوند، این دکمه symlink پوشه storage را می‌سازد.
-                    </p>
-                    <form method="POST" action="{{ route('admin.maintenance.storage') }}" onsubmit="this.querySelector('button').disabled=true;this.querySelector('button').innerHTML='در حال ساخت…';">
-                        @csrf
-                        <button type="submit" class="a-btn-ghost !px-4 !py-2 text-xs">
-                            <i class="fa-solid fa-folder-open"></i> ساخت / بررسی storage:link
-                        </button>
-                    </form>
-                </div>
-            </div>
-        </div>
-
-        <div class="flex justify-end">
-            <button type="submit" class="a-btn-primary">
+        {{-- ═════════════════ دکمه ذخیره ═════════════════ --}}
+        <div class="sticky bottom-4 z-30 flex justify-end">
+            <button type="submit" class="a-btn-primary shadow-2xl shadow-brand-600/40">
                 <i class="fa-solid fa-floppy-disk"></i> ذخیره تنظیمات
             </button>
         </div>
     </form>
+
+    {{-- ═════════════════ نگهداری و به‌روزرسانی سیستم ═════════════════ --}}
+    {{-- ⚠️ این کارت عمداً بیرون از فرم اصلی است؛ فرم تو در تو در HTML نامعتبر است --}}
+    {{-- و باعث می‌شد دکمه «ذخیره تنظیمات» عملاً کار نکند. --}}
+    <div class="a-card mt-6 p-6">
+        <h3 class="mb-1 flex items-center gap-2 font-black text-slate-800">
+            <i class="fa-solid fa-screwdriver-wrench text-brand-600"></i> نگهداری و به‌روزرسانی سیستم
+        </h3>
+        <p class="mb-5 text-xs text-slate-400">پس از آپلود کدهای جدید روی هاست (بدون SSH) از همین‌جا دیتابیس را به‌روز کنید — ساخت جدول جدید، افزودن فیلد جدید و پاکسازی کش‌ها.</p>
+
+        {{-- وضعیت مایگریشن‌ها --}}
+        @if (count($pendingMigrations) > 0)
+            <div class="mb-4 rounded-2xl border border-amber-300 bg-amber-50 p-4">
+                <p class="mb-2 flex items-center gap-2 text-sm font-black text-amber-700">
+                    <i class="fa-solid fa-database"></i>
+                    {{ count($pendingMigrations) }} مایگریشن در انتظار اجرا است
+                </p>
+                <ul class="mb-4 list-inside list-disc space-y-0.5 font-mono text-[11px] leading-relaxed text-amber-800">
+                    @foreach ($pendingMigrations as $migration)
+                        <li>{{ $migration }}</li>
+                    @endforeach
+                </ul>
+                <p class="mb-4 text-xs text-amber-700">
+                    جدول جدید یا فیلد جدیدی که کدهای تازه اضافه می‌کنند، تا زمان اجرای این دکمه در دیتابیس ساخته نمی‌شود و ممکن است سایت خطا بدهد.
+                </p>
+                <form method="POST" action="{{ route('admin.maintenance.migrate') }}" onsubmit="this.querySelector('button').disabled=true;this.querySelector('button').innerHTML='در حال اجرا…';">
+                    @csrf
+                    <button type="submit" class="a-btn-primary !bg-amber-600 shadow-amber-600/30 hover:!bg-amber-700">
+                        <i class="fa-solid fa-play"></i> اجرای مایگریشن‌ها (به‌روزرسانی دیتابیس)
+                    </button>
+                </form>
+            </div>
+        @else
+            <div class="mb-4 flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 px-5 py-3.5 text-sm font-bold text-emerald-700">
+                <i class="fa-solid fa-circle-check text-lg"></i>
+                دیتابیس به‌روز است — همه مایگریشن‌ها اجرا شده‌اند.
+            </div>
+        @endif
+
+        <div class="grid gap-4 md:grid-cols-2">
+            {{-- پاکسازی کش --}}
+            <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                <h4 class="mb-1.5 flex items-center gap-2 text-sm font-black text-slate-700">
+                    <i class="fa-solid fa-broom text-brand-600"></i> پاکسازی کش‌ها
+                </h4>
+                <p class="mb-3 text-xs leading-relaxed text-slate-400">
+                    اگر بعد از آپلود کد جدید، تغییرات را نمی‌بینید یا خطای «view not found» گرفتید، کش‌های config، route، view و cache را پاک کنید.
+                </p>
+                <form method="POST" action="{{ route('admin.maintenance.cache') }}" onsubmit="this.querySelector('button').disabled=true;this.querySelector('button').innerHTML='در حال پاکسازی…';">
+                    @csrf
+                    <button type="submit" class="a-btn-ghost !px-4 !py-2 text-xs">
+                        <i class="fa-solid fa-bolt"></i> پاکسازی همه کش‌ها
+                    </button>
+                </form>
+            </div>
+
+            {{-- لینک storage --}}
+            <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                <h4 class="mb-1.5 flex items-center gap-2 text-sm font-black text-slate-700">
+                    <i class="fa-solid fa-link text-brand-600"></i> لینک پوشه storage
+                </h4>
+                <p class="mb-3 text-xs leading-relaxed text-slate-400">
+                    اگر تصاویر آپلودی (آواتار، نمونه‌کار، لوگو) نمایش داده نمی‌شوند، این دکمه symlink پوشه storage را می‌سازد.
+                </p>
+                <form method="POST" action="{{ route('admin.maintenance.storage') }}" onsubmit="this.querySelector('button').disabled=true;this.querySelector('button').innerHTML='در حال ساخت…';">
+                    @csrf
+                    <button type="submit" class="a-btn-ghost !px-4 !py-2 text-xs">
+                        <i class="fa-solid fa-folder-open"></i> ساخت / بررسی storage:link
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
 @endsection

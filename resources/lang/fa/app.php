@@ -5,6 +5,7 @@
 return [
 
     'nav' => [
+        'shop'         => 'فروشگاه ما',
         'about'        => 'درباره من',
         'experience'   => 'تجربه کاری',
         'education'    => 'تحصیلات',

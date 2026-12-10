@@ -5,6 +5,7 @@
 return [
 
     'nav' => [
+        'shop'         => 'Digital Shop',
         'about'        => 'About',
         'experience'   => 'Experience',
         'education'    => 'Education',

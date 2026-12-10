@@ -105,7 +105,7 @@ class SeoController extends Controller
         }
 
         $xml = Cache::remember(
-            'seo.sitemap.' . $this->contentVersion(),
+            'seo.sitemap.' . \App\Support\ContentVersion::value(),
             now()->addMinutes(60),
             fn () => $this->buildSitemap(),
         );
@@ -121,7 +121,9 @@ class SeoController extends Controller
         $urlEn = $base . '/en';
 
         // آخرین تغییر محتوا => lastmod واقعی
-        $lastmod = $this->latestUpdatedAt() ?? now();
+        $ts = \App\Support\ContentVersion::latestTimestamp();
+
+        $lastmod = $ts > 0 ? \Illuminate\Support\Carbon::createFromTimestamp($ts) : now();
 
         $lastmodIso = $lastmod->format('Y-m-d\TH:i:sP');
 
@@ -155,7 +157,7 @@ class SeoController extends Controller
         $content = trim((string) $settings->llms_txt) !== ''
             ? $settings->llms_txt
             : Cache::remember(
-                'seo.llms.' . $this->contentVersion(),
+                'seo.llms.' . \App\Support\ContentVersion::value(),
                 now()->addMinutes(60),
                 fn () => $this->buildLlms(full: false),
             );
@@ -166,7 +168,7 @@ class SeoController extends Controller
     public function llmsFull(): Response
     {
         $content = Cache::remember(
-            'seo.llms-full.' . $this->contentVersion(),
+            'seo.llms-full.' . \App\Support\ContentVersion::value(),
             now()->addMinutes(60),
             fn () => $this->buildLlms(full: true),
         );
@@ -178,33 +180,11 @@ class SeoController extends Controller
 
     /**
      * نسخه محتوا — با هر تغییر در جداول، مقدار عوض می‌شود و کش خودکار بازسازی می‌شود
+     * (منطق مشترک با کش صفحات — App\Support\ContentVersion)
      */
     private function contentVersion(): string
     {
-        return md5(($this->latestUpdatedAt()?->timestamp ?? 0) . '|' . (Setting::max('updated_at')?->timestamp ?? 0));
-    }
-
-    private function latestUpdatedAt(): ?\Illuminate\Support\Carbon
-    {
-        $timestamps = collect([
-            PersonalInfo::max('updated_at'),
-            Experience::max('updated_at'),
-            Education::max('updated_at'),
-            Skill::max('updated_at'),
-            Portfolio::max('updated_at'),
-            Testimonial::max('updated_at'),
-            SocialLink::max('updated_at'),
-        ])
-            ->filter()
-            ->map(fn ($date) => $date instanceof \Illuminate\Support\Carbon ? $date->getTimestamp() : strtotime((string) $date))
-            ->filter()
-            ->values();
-
-        if ($timestamps->isEmpty()) {
-            return null;
-        }
-
-        return \Illuminate\Support\Carbon::createFromTimestamp($timestamps->max());
+        return \App\Support\ContentVersion::value();
     }
 
     /**

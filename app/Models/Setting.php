@@ -44,6 +44,7 @@ class Setting extends Model
         'show_portfolios',
         'show_testimonials',
         'show_contact',
+        'show_shop',
     ];
 
     protected $casts = [
@@ -54,6 +55,7 @@ class Setting extends Model
         'show_portfolios'   => 'boolean',
         'show_testimonials' => 'boolean',
         'show_contact'      => 'boolean',
+        'show_shop'         => 'boolean',
         'sitemap_enabled'   => 'boolean',
     ];
 
@@ -74,6 +76,7 @@ class Setting extends Model
             'show_portfolios'   => true,
             'show_testimonials' => true,
             'show_contact'      => true,
+            'show_shop'         => true,
             'sitemap_enabled'   => true,
         ]);
     }

@@ -43,8 +43,11 @@ class SettingController extends Controller
             // سئو
             'meta_keywords'             => ['nullable', 'string', 'max:1000'],
             'meta_keywords_en'          => ['nullable', 'string', 'max:1000'],
-            'google_analytics_id'       => ['nullable', 'string', 'max:50',  'regex:/^(G|UA|YT|MO)-[A-Za-z0-9_-]+$/'],
-            'google_tag_manager_id'     => ['nullable', 'string', 'max:50',  'regex:/^GTM-[A-Za-z0-9_-]+$/'],
+
+            // GA4 / GTM: هم شناسهٔ کوتاه (G-XXXX / GTM-XXXX) و هم کل کد اسکریپت (snippet کامل) قبول است؛
+            // در لایه، هر دو حالت به‌صورت هوشمند تشخیص داده و تزریق می‌شوند.
+            'google_analytics_id'       => ['nullable', 'string', 'max:8000'],
+            'google_tag_manager_id'     => ['nullable', 'string', 'max:8000'],
             'google_site_verification'  => ['nullable', 'string', 'max:255'],
             'bing_site_verification'    => ['nullable', 'string', 'max:255'],
             'yandex_site_verification'  => ['nullable', 'string', 'max:255'],
@@ -75,6 +78,7 @@ class SettingController extends Controller
             'show_portfolios',
             'show_testimonials',
             'show_contact',
+            'show_shop',
         ];
 
         foreach ($sections as $section) {

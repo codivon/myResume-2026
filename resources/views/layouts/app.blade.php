@@ -3,6 +3,46 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    {{-- ═════════════ Google Analytics / GTM — درست بعد از تگ head ═════════════
+         هم شناسهٔ کوتاه (G-… / GTM-…) و هم کل کد اسکریپت (snippet کامل) پشتیبانی می‌شود؛
+         سیستم خودکار تشخیص می‌دهد و مطابق توصیهٔ گوگل در بالاترین نقطهٔ head تزریق می‌کند. --}}
+    @php
+        $gaSnippet  = trim((string) $settings->google_analytics_id);
+        $gtmSnippet = trim((string) $settings->google_tag_manager_id);
+
+        // snippet کامل اسکریپت یا فقط یک شناسه؟
+        $isSnippet = fn (string $v): bool => str_contains($v, '<script') || str_contains($v, '<!--');
+
+        // استخراج شناسه از هر ورودی (شناسهٔ خالی یا داخل snippet)
+        // توجه: m[0] — کل تطبیق (مثلاً GTM-XXXXX)، نه فقط گروه جایگزین
+        $extractId = function (string $v): ?string {
+            return preg_match('/\b(?:GTM|G|UA|YT|MO|AW)-[A-Za-z0-9_-]{3,}/', $v, $m) ? $m[0] : null;
+        };
+
+        $gaId  = $gaSnippet  !== '' ? $extractId($gaSnippet)  : null;
+        $gtmId = $gtmSnippet !== '' ? $extractId($gtmSnippet) : null;
+    @endphp
+
+    @if ($gaSnippet !== '' && $isSnippet($gaSnippet))
+        {{-- کد کامل paste شده — همان‌طور که هست تزریق می‌شود --}}
+        {!! $gaSnippet !!}
+    @elseif ($gaId)
+        <script async src="https://www.googletagmanager.com/gtag/js?id={{ $gaId }}"></script>
+        <script>
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', '{{ $gaId }}');
+        </script>
+    @endif
+
+    @if ($gtmSnippet !== '' && $isSnippet($gtmSnippet))
+        {!! $gtmSnippet !!}
+    @elseif ($gtmId)
+        <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','{{ $gtmId }}');</script>
+    @endif
+
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     {{-- ═════════════ SEO پایه ═════════════ --}}
@@ -177,18 +217,22 @@
         @endforeach
     @endif
 
-    {{-- ═════════════ Preconnect برای منابع خارجی (سرعت = سئو) ═════════════ --}}
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preconnect" href="https://cdn.jsdelivr.net">
-    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
-    <link rel="dns-prefetch" href="https://cdn.tailwindcss.com">
-    <link rel="dns-prefetch" href="https://unpkg.com">
+    {{-- ═════════════ Preconnect برای منابع خارجی باقی‌مانده (گreator گوگل) ═════════════ --}}
+    @if ($gaId || $gtmId)
+        <link rel="preconnect" href="https://www.googletagmanager.com">
+    @endif
+
+    {{-- ═════════════ منابع سلف‌هاست — بدون CDN خارجی (سرعت) ═════════════
+         فونت وزیرمتن، Font Awesome و CSS انیمیشن AOS همه لوکال اند؛
+         فقط یک اتصال HTTPS لازم است و فونت‌ها از بار اول کش می‌شوند. --}}
+    <link rel="preload" as="style" href="{{ asset('css/app.css') }}?v={{ filemtime(public_path('css/app.css')) }}">
+    <link rel="preload" as="font" type="font/woff2" href="{{ asset('fonts/Vazirmatn-Regular.woff2') }}" crossorigin>
+    <link rel="preload" as="font" type="font/woff2" href="{{ asset('fonts/Vazirmatn-Black.woff2') }}" crossorigin>
+    @if (!empty($info->avatar_path))
+        <link rel="preload" as="image" href="{{ asset($info->avatar_path) }}" fetchpriority="high">
+    @endif
     <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ filemtime(public_path('css/app.css')) }}">
-    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <link href="https://unpkg.com/aos@2.3.4/dist/aos.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('fonts/fontawesome/css/all.min.css') }}?v={{ filemtime(public_path('fonts/fontawesome/css/all.min.css')) }}">
 
 
     <style>
@@ -268,22 +312,6 @@
         }
     </style>
 
-    {{-- ═════════════ Google Analytics 4 (GA4) ═════════════ --}}
-    @if (!empty($settings->google_analytics_id))
-        <script async src="https://www.googletagmanager.com/gtag/js?id={{ $settings->google_analytics_id }}"></script>
-        <script>
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-            gtag('config', '{{ $settings->google_analytics_id }}');
-        </script>
-    @endif
-
-    {{-- ═════════════ Google Tag Manager (head) ═════════════ --}}
-    @if (!empty($settings->google_tag_manager_id))
-        <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','{{ $settings->google_tag_manager_id }}');</script>
-    @endif
-
     {{-- ═════════════ اسکریپت‌های سفارشی head (کدهای آماری، Clarity، Yektanet و ...) ═════════════ --}}
     @if (!empty($settings->custom_head_scripts))
         {!! $settings->custom_head_scripts !!}
@@ -293,12 +321,13 @@
 
 {{-- ═════════════ Google Tag Manager (noscript) ═════════════ --}}
 @if (!empty($settings->google_tag_manager_id))
-    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id={{ $settings->google_tag_manager_id }}" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id={{ $gtmId ?? $settings->google_tag_manager_id }}" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 @endif
 
 @php
     $navItems = [];
     if ($settings->show_about)        $navItems[] = ['id' => 'about',        'label' => __('app.nav.about')];
+    if ($settings->show_shop)         $navItems[] = ['id' => 'shop',         'label' => __('app.nav.shop')];
     if ($settings->show_experience)   $navItems[] = ['id' => 'experience',   'label' => __('app.nav.experience')];
     if ($settings->show_education)    $navItems[] = ['id' => 'education',    'label' => __('app.nav.education')];
     if ($settings->show_skills)       $navItems[] = ['id' => 'skills',       'label' => __('app.nav.skills')];
@@ -462,7 +491,7 @@
 </button>
 
 {{-- ═════════════════════════ اسکریپت‌ها ═════════════════════════ --}}
-<script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+<script src="{{ asset('js/aos.js') }}"></script>
 <script>
     // انیمیشن اسکرول
     AOS.init({ once: true, duration: 700, offset: 60, easing: 'ease-out-cubic' });
