@@ -328,6 +328,7 @@
     $navItems = [];
     if ($settings->show_about)        $navItems[] = ['id' => 'about',        'label' => __('app.nav.about')];
     if ($settings->show_shop)         $navItems[] = ['id' => 'shop',         'label' => __('app.nav.shop')];
+    if ($settings->show_mallona)      $navItems[] = ['id' => 'mallona',      'label' => __('app.nav.mallona')];
     if ($settings->show_experience)   $navItems[] = ['id' => 'experience',   'label' => __('app.nav.experience')];
     if ($settings->show_education)    $navItems[] = ['id' => 'education',    'label' => __('app.nav.education')];
     if ($settings->show_skills)       $navItems[] = ['id' => 'skills',       'label' => __('app.nav.skills')];

@@ -30,6 +30,86 @@
     .a-menu-link { @apply flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-medium transition; }
 }
 
+/* ═════════ افکت‌های ویترین‌های تجاری (فروشگاه آپدیت‌سنتر + مالونا) ═════════ */
+
+/* ─── حاشیهٔ گرادیانی چرخان دور ویترین‌ها (رنگ‌ها با متغیر، پیش‌فرض: رنگ‌های مالونا) ─── */
+.ring-glow {
+    --rg1: #ec4899;
+    --rg2: #d946ef;
+    --rg3: #f97316;
+    position: relative;
+}
+.ring-glow::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1.5px;
+    background: conic-gradient(from 0deg, var(--rg1), var(--rg2), var(--rg3), var(--rg1));
+    background-size: 300% 300%;
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+            mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+            mask-composite: exclude;
+    animation: ring-glow 7s linear infinite;
+    pointer-events: none;
+    z-index: 1;
+}
+/* رنگ حاشیهٔ ویترین فروشگاه: برند تیل + آبی آسمانی + طلایی */
+.ring-teal { --rg1: #2dd4bf; --rg2: #38bdf8; --rg3: #fbbf24; }
+@keyframes ring-glow {
+    0%   { background-position:   0% 0%; }
+    100% { background-position: 300% 0%; }
+}
+
+/* ─── رگبار متحرک (مارکی) — با توقف روی هاور ─── */
+.marquee {
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+            mask-image: linear-gradient(90deg, transparent, #000 10%, #000 90%, transparent);
+}
+.marquee-track {
+    display: flex;
+    width: max-content;
+    animation: marquee 28s linear infinite;
+}
+.marquee-slow {
+    animation-duration: 34s;
+}
+.marquee:hover .marquee-track {
+    animation-play-state: paused;
+}
+@keyframes marquee {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+}
+
+/* ─── درخشش عبوری روی دکمه‌های اصلی (هاور) ─── */
+.btn-shine {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+}
+.btn-shine::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(115deg, transparent 32%, rgba(255, 255, 255, 0.35) 50%, transparent 68%);
+    transform: translateX(-130%);
+    transition: transform 0.7s ease;
+    pointer-events: none;
+}
+.btn-shine:hover::after {
+    transform: translateX(130%);
+}
+
+/* احترام به تنظیم «کاهش حرکت» کاربران */
+@media (prefers-reduced-motion: reduce) {
+    .marquee-track { animation: none; }
+    .ring-glow::before { animation: none; }
+    .btn-shine::after { display: none; }
+}
+
 /* ═════════ فونت وزیرمتن — سلف‌هاست (بدون CDN خارجی؛ Latin هم پوشش داده می‌شود) ═════════ */
 @font-face{font-family:"Vazirmatn";font-style:normal;font-weight:400;font-display:swap;src:url("../fonts/Vazirmatn-Regular.woff2") format("woff2")}
 @font-face{font-family:"Vazirmatn";font-style:normal;font-weight:500;font-display:swap;src:url("../fonts/Vazirmatn-Medium.woff2") format("woff2")}

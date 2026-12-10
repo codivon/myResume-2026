@@ -6,6 +6,7 @@ return [
 
     'nav' => [
         'shop'         => 'فروشگاه ما',
+        'mallona'      => 'InstaShop',
         'about'        => 'درباره من',
         'experience'   => 'تجربه کاری',
         'education'    => 'تحصیلات',

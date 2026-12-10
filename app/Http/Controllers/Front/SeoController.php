@@ -215,6 +215,24 @@ class SeoController extends Controller
             $lines[] = '';
         }
 
+        // ─── سرویس‌های تجاری سایت (سکشن‌های فروشگاه و پلتفرم) — سئوی تجاری برای موتورهای AI ───
+        if ($settings->show_shop) {
+            $lines[] = '## فروشگاه پروژه‌های آمادهٔ وب — آپدیت‌سنتر (UpdateCenter)';
+            $lines[] = '- لینک: https://update.weblak.ir';
+            $lines[] = '- شعار: پروژه آماده بگیر، فردا آنلاین شو!';
+            $lines[] = '- معرفی: مرجع خرید پکیج‌های آماده، پروژه‌های کامل تحت وب با سورس‌کد تمیز و قالب‌های حرفه‌ای — دانلود فوری پس از پرداخت، نصب روی هاست مشتری، مستندات کامل فارسی، آپدیت‌های تضمینی و پشتیبانی فنی واقعی.';
+            $lines[] = '- دسته‌بندی‌ها: پکیج‌های آماده (https://update.weblak.ir/shop/packages)، پروژه‌های کامل (https://update.weblak.ir/shop/products)، قالب‌های حرفه‌ای (https://update.weblak.ir/shop/templates)، طرح‌های اشتراک (https://update.weblak.ir/subscriptions).';
+            $lines[] = '';
+        }
+        if ($settings->show_mallona) {
+            $lines[] = '## پلتفرم فروشگاه‌ساز اینستاگرامی — مالونا / InstaShop';
+            $lines[] = '- لینک: https://mallona.ir';
+            $lines[] = '- ثبت‌نام فروشندگان: https://mallona.ir/seller';
+            $lines[] = '- بازار فروشگاه‌های فعال: https://mallona.ir/shop';
+            $lines[] = '- معرفی: پلتفرمی که پیج اینستاگرام را به فروشگاه واقعی تبدیل می‌کند؛ فروشنده با ثبت‌نام ۱۰ ثانیه‌ای (فقط شمارهٔ موبایل و آیدی اینستاگرام) فروشگاه کامل با لینک اختصاصی روی دامنهٔ mallona.ir می‌گیرد: ۱۲ درگاه پرداخت امن ایرانی، کیف پول و تسویهٔ مستقیم به کارت بانکی، ارسال حرفه‌ای (پست پیشتاز، تیپاکس، تحویل شخصی) و گزارش فروش و بازدید. ساخت فروشگاه رایگان است.';
+            $lines[] = '';
+        }
+
         // ─── مهارت‌ها به تفکیک دسته ───
         $skills = Skill::active()->ordered()->get();
         if ($skills->isNotEmpty()) {
@@ -292,6 +310,12 @@ class SeoController extends Controller
         $lines[] = '- صفحه اصلی (فارسی): ' . $base . '/fa';
         $lines[] = '- صفحه اصلی (انگلیسی): ' . $base . '/en';
         $lines[] = '- درباره من: ' . $base . '/fa#about';
+        if ($settings->show_shop) {
+            $lines[] = '- فروشگاه پروژه‌های آماده (آپدیت‌سنتر): ' . $base . '/fa#shop';
+        }
+        if ($settings->show_mallona) {
+            $lines[] = '- پلتفرم فروش اینستاگرامی مالونا (InstaShop): ' . $base . '/fa#mallona';
+        }
         $lines[] = '- مهارت‌ها: ' . $base . '/fa#skills';
         $lines[] = '- نمونه‌کارها: ' . $base . '/fa#portfolios';
         $lines[] = '- نظرات کارفرماها: ' . $base . '/fa#testimonials';

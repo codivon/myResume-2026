@@ -6,6 +6,7 @@ return [
 
     'nav' => [
         'shop'         => 'Digital Shop',
+        'mallona'      => 'InstaShop',
         'about'        => 'About',
         'experience'   => 'Experience',
         'education'    => 'Education',

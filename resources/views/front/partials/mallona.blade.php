@@ -43,13 +43,91 @@
         ? [['fa-spray-can-sparkles', 'from-pink-500/25 to-pink-500/5',   'text-pink-300',    'کرم مرطوب‌کننده',   '۴۸۰٬۰۰۰'],
            ['fa-gem',               'from-fuchsia-500/25 to-fuchsia-500/5', 'text-fuchsia-300', 'گردنبند دست‌ساز', '۷۹۰٬۰۰۰'],
            ['fa-shirt',             'from-orange-400/25 to-orange-400/5',   'text-orange-300',  'شومیز مجلسی',    '۶۵۰٬۰۰۰'],
-           ['fa-bag-shopping',      'from-rose-500/25 to-rose-500/5',       'text-rose-300',    'ساک دستی زنانه',  '۹۸۰٬۰۰۰']]
-        : [['fa-spray-can-sparkles', 'from-pink-500/25 to-pink-500/5',   'text-pink-300',    'Moisturizing Cream', '۴۸۰٬۰۰۰'],
-           ['fa-gem',               'from-fuchsia-500/25 to-fuchsia-500/5', 'text-fuchsia-300', 'Handmade Necklace',  '۷۹۰٬۰۰۰'],
-           ['fa-shirt',             'from-orange-400/25 to-orange-400/5',   'text-orange-300',  'Party Blouse',       '۶۵۰٬۰۰۰'],
            ['fa-bag-shopping',      'from-rose-500/25 to-rose-500/5',       'text-rose-300',    'Women’s Handbag',    '۹۸۰٬۰۰۰']];
+    $mallonaNiches = $isFa
+        ? ['پوشاک و مد', 'زیورآلات دست‌ساز', 'لوازم آرایشی', 'صنایع دستی', 'کافه و دسر خانگی', 'آموزش آنلاین', 'گل و گیاه', 'هنر و گرافیک', 'عطر و عطرسازی', 'اسباب‌بازی و کودک']
+        : ['Fashion & Style', 'Handmade Jewelry', 'Beauty & Care', 'Handicrafts', 'Café & Desserts', 'Online Courses', 'Plants & Flowers', 'Art & Design', 'Perfumes', 'Toys & Kids'];
+    $mallonaFaq = $isFa
+        ? [
+            ['ساخت فروشگاه در مالونا هزینه دارد؟', 'نه. ثبت‌نام و ساخت فروشگاه رایگان است و هیچ هزینهٔ راه‌اندازی ندارد؛ فقط شمارهٔ موبایل و آیدی اینستاگرام‌تان کافی است.'],
+            ['لینک فروشگاه من چه شکلی می‌شود؟', 'یک لینک اختصاصی روی دامنهٔ mallona.ir می‌گیرید (مثل mallona.ir/@پیج‌شما) و همان را در بیو اینستاگرام می‌گذارید؛ دیگر پاسخ‌دادن به «قیمت چند شد؟» در دایرکت لازم نیست.'],
+            ['پول فروش را چطور دریافت می‌کنم؟', 'مشتری آنلاین از میان ۱۲ درگاه پرداخت امن ایرانی پرداخت می‌کند و مبلغ، بدون واسطه و شفاف، مستقیم به کارت بانکی شما تسویه می‌شود.'],
+            ['باید برنامه‌نویسی بلد باشم؟', 'خیر؛ فروشگاه کامل را از همان گوشی می‌سازید — محصول، دسته‌بندی، قیمت، ارسال — بدون حتی یک خط کد.'],
+            ['ارسال سفارش‌ها چطور انجام می‌شود؟', 'پست پیشتاز، تیپاکس یا تحویل شخصی؛ و روز تحویل را خودِ مشتری موقع پرداخت انتخاب می‌کند.'],
+        ]
+        : [
+            ['Does creating a store on Mallona cost anything?', 'No. Sign-up and store creation are completely free with no setup fee — just your mobile number and Instagram ID.'],
+            ['What does my store link look like?', 'You get a dedicated link on the mallona.ir domain (like mallona.ir/@your_page) to put in your Instagram bio — no more answering “what’s the price?” in DMs.'],
+            ['How do I receive my sales money?', 'Customers pay online through 12 secure Iranian gateways and the amount is settled transparently, with no middleman, straight to your bank card.'],
+            ['Do I need to know coding?', 'Not at all — you build the full store from your phone: products, categories, prices, shipping — zero lines of code.'],
+            ['How does shipping work?', 'Express post, TIPAX or personal delivery — and the customer picks their own delivery day at checkout.'],
+        ];
+
+    // ─────────────── Structured Data (JSON-LD) — سئوی سکشن مالونا ───────────────
+    $mallonaDesc = $isFa
+        ? 'مالونا (InstaShop) پلتفرم فروشگاه‌ساز اینستاگرامی است؛ فروشندگان پیج‌های اینستاگرامی با ثبت‌نام ساده و شمارهٔ موبایل، فروشگاه کامل با لینک اختصاصی روی دامنهٔ mallona.ir می‌گیرند: درگاه پرداخت امن ایرانی، کیف پول و تسویهٔ مستقیم به کارت بانکی، ارسال حرفه‌ای و گزارش فروش.'
+        : 'Mallona (InstaShop) is an Instagram storefront builder: Instagram sellers sign up in seconds with just a mobile number and get a full store with a dedicated link on the mallona.ir domain — secure local payment gateways, wallet with direct card payout, professional shipping and sales reports.';
+    $mallonaAppSchema = [
+        '@@context'            => 'https://schema.org',
+        '@type'                => 'WebApplication',
+        'name'                 => $isFa ? 'مالونا — InstaShop' : 'Mallona — InstaShop',
+        'alternateName'        => 'InstaShop',
+        'url'                  => $mallonaUrl,
+        'applicationCategory'  => 'ShoppingApplication',
+        'operatingSystem'      => 'Web',
+        'browserRequirements'  => 'Requires JavaScript',
+        'description'          => $mallonaDesc,
+        'inLanguage'           => ['fa', 'en'],
+        'offers'               => [
+            '@type'         => 'Offer',
+            'price'         => '0',
+            'priceCurrency' => 'IRR',
+            'description'   => $isFa ? 'ساخت فروشگاه رایگان — بدون هزینهٔ راه‌اندازی' : 'Free store creation — no setup fee',
+        ],
+        'featureList'          => array_map(fn ($f) => $f[$isFa ? 'fa' : 'en']['t'] . ' — ' . $f[$isFa ? 'fa' : 'en']['d'], $mallonaFeat),
+        'author'               => ['@type' => 'Person', 'name' => $info->t('name') ?: $info->name_en, 'url' => url()->current()],
+    ];
+    $mallonaHowtoSchema = [
+        '@@context'   => 'https://schema.org',
+        '@type'       => 'HowTo',
+        'name'        => $isFa ? '۴ قدم تا اولین فروش در مالونا' : 'Four steps to your first sale on Mallona',
+        'description' => $isFa
+            ? 'از ثبت‌نام با موبایل تا گرفتن لینک اختصاصی در بیو اینستاگرام و تسویهٔ پول فروش به کارت شما.'
+            : 'From mobile sign-up to putting your dedicated link in your Instagram bio and getting sales paid straight to your card.',
+        'totalTime'   => 'PT10M',
+        'tool'        => [['@type' => 'HowToTool', 'name' => $isFa ? 'شمارهٔ موبایل' : 'Mobile number'], ['@type' => 'HowToTool', 'name' => $isFa ? 'آیدی اینستاگرام' : 'Instagram ID']],
+        'step'        => array_map(fn ($s, $i) => [
+            '@type'    => 'HowToStep',
+            'position' => $i + 1,
+            'name'     => $s[0],
+            'text'     => $s[1],
+            'url'      => $mallonaSell,
+        ], $mallonaSteps, array_keys($mallonaSteps)),
+    ];
+    $mallonaFaqSchema = [
+        '@@context'   => 'https://schema.org',
+        '@type'       => 'FAQPage',
+        'mainEntity'  => array_map(fn ($qa) => [
+            '@type'          => 'Question',
+            'name'           => $qa[0],
+            'acceptedAnswer' => ['@type' => 'Answer', 'text' => $qa[1]],
+        ], $mallonaFaq),
+    ];
 @endphp
-<section id="mallona" class="relative overflow-hidden py-24">
+{{-- ═════════════ JSON-LD — سئوی سکشن مالونا (WebApplication + HowTo + FAQ) ═════════════ --}}
+<script type="application/ld+json">
+    {!! json_encode($mallonaAppSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) !!}
+</script>
+<script type="application/ld+json">
+    {!! json_encode($mallonaHowtoSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) !!}
+</script>
+<script type="application/ld+json">
+    {!! json_encode($mallonaFaqSchema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) !!}
+</script>
+<section id="mallona" class="relative overflow-hidden py-24" aria-label="{{ $isFa ? 'مالونا — فروشگاه‌ساز اینستاگرامی InstaShop' : 'Mallona — InstaShop Instagram storefront builder' }}" itemscope itemtype="https://schema.org/WebApplication">
+    <meta itemprop="name" content="{{ $isFa ? 'مالونا — InstaShop' : 'Mallona — InstaShop' }}">
+    <meta itemprop="url" content="{{ $mallonaUrl }}">
+    <meta itemprop="applicationCategory" content="ShoppingApplication">
     {{-- پس‌زمینه: شفق رنگ‌های برند مالونا --}}
     <div class="absolute inset-0 -z-10">
         <div class="absolute inset-0 bg-grid"></div>
@@ -80,8 +158,21 @@
             </p>
         </div>
 
-        {{-- ویترین اصلی: پITCH + موکاپ گوشی --}}
-        <div class="glass relative overflow-hidden rounded-3xl" data-aos="fade-up" data-aos-delay="100">
+        {{-- رگبار زمینه‌های فروش — هر پیجی می‌تواند فروشگاه شود --}}
+        <div class="marquee mt-8" dir="ltr" aria-hidden="true">
+            <div class="marquee-track">
+                @for ($mloop = 0; $mloop < 2; $mloop++)
+                    @foreach ($mallonaNiches as $niche)
+                        <span class="mx-1.5 inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-white/10 bg-white/[0.04] px-4 py-1.5 text-xs font-bold text-slate-300">
+                            <i class="fa-solid fa-hashtag text-[10px] text-pink-400"></i>{{ $niche }}
+                        </span>
+                    @endforeach
+                @endfor
+            </div>
+        </div>
+
+        {{-- ویترین اصلی: پITCH + موکاپ گوشی — با حاشیهٔ گرادیانی متحرک --}}
+        <div class="glass ring-glow relative overflow-hidden rounded-3xl" data-aos="fade-up" data-aos-delay="100">
             {{-- نوار گرادیانی بالای ویترین — رنگ‌های اینستاگرام --}}
             <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-l from-pink-500 via-fuchsia-500 to-orange-400"></div>
 
@@ -120,7 +211,7 @@
 
                     <div class="flex flex-wrap items-center gap-3">
                         <a href="{{ $mallonaSell }}" target="_blank" rel="noopener"
-                           class="group inline-flex items-center gap-2.5 rounded-2xl bg-gradient-to-l from-pink-500 via-fuchsia-500 to-fuchsia-600 px-7 py-3.5 text-sm font-black text-white shadow-xl shadow-pink-500/30 transition hover:scale-[1.03] hover:shadow-pink-400/40">
+                           class="btn-shine group inline-flex items-center gap-2.5 rounded-2xl bg-gradient-to-l from-pink-500 via-fuchsia-500 to-fuchsia-600 px-7 py-3.5 text-sm font-black text-white shadow-xl shadow-pink-500/30 transition hover:scale-[1.03] hover:shadow-pink-400/40">
                             <i class="fa-solid fa-store"></i>
                             {{ $isFa ? 'شروع رایگان فروشندگی' : 'Start selling for free' }}
                             <i class="fa-solid fa-angle-{{ $isFa ? 'left' : 'right' }} transition-transform group-hover:-translate-x-1"></i>
@@ -270,6 +361,27 @@
                     @endforeach
                 </ol>
             </div>
+
+            {{-- پرسش‌های پرتکرار — محتوای سئو + هم‌راستا با FAQPage Schema --}}
+            <div class="border-t border-white/10 px-8 py-7 md:px-10">
+                <p class="mb-4 flex items-center gap-2 text-xs font-black text-slate-500">
+                    <i class="fa-solid fa-circle-question text-pink-400"></i>
+                    {{ $isFa ? 'پرسش‌های پرتکرار فروشندگان:' : 'Frequently asked by sellers:' }}
+                </p>
+                <div class="grid gap-2.5">
+                    @foreach ($mallonaFaq as [$q, $a])
+                        <details class="group rounded-2xl border border-white/10 bg-white/[0.03] px-5 py-3.5 transition duration-300 open:border-pink-400/40 open:bg-white/[0.05] hover:border-pink-400/30">
+                            <summary class="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-black text-slate-200 [&::-webkit-details-marker]:hidden">
+                                {{ $q }}
+                                <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-pink-500/15 text-pink-300 transition-transform duration-300 group-open:rotate-45">
+                                    <i class="fa-solid fa-plus text-[10px]"></i>
+                                </span>
+                            </summary>
+                            <p class="mt-3 text-xs leading-7 text-slate-400">{{ $a }}</p>
+                        </details>
+                    @endforeach
+                </div>
+            </div>
         </div>
 
         {{-- نوار پایانی: دعوت مستقیم --}}
@@ -280,7 +392,7 @@
                     : 'Build your store right now, grab your own link and turn your Instagram bio into a storefront.' }}
             </p>
             <a href="{{ $mallonaSell }}" target="_blank" rel="noopener"
-               class="group inline-flex items-center gap-3 rounded-2xl bg-gradient-to-l from-pink-500 via-fuchsia-500 to-orange-400 px-9 py-4 text-base font-black text-white shadow-2xl shadow-pink-500/30 transition hover:scale-[1.04] hover:shadow-pink-400/40">
+               class="btn-shine group inline-flex items-center gap-3 rounded-2xl bg-gradient-to-l from-pink-500 via-fuchsia-500 to-orange-400 px-9 py-4 text-base font-black text-white shadow-2xl shadow-pink-500/30 transition hover:scale-[1.04] hover:shadow-pink-400/40">
                 <i class="fa-solid fa-rocket"></i>
                 {{ $isFa ? 'بساز و بفروش در mallona.ir' : 'Create & sell on mallona.ir' }}
                 <i class="fa-solid fa-angle-{{ $isFa ? 'left' : 'right' }} transition-transform group-hover:-translate-x-1"></i>
