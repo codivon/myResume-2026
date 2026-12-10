@@ -45,6 +45,7 @@ class Setting extends Model
         'show_testimonials',
         'show_contact',
         'show_shop',
+        'show_mallona',
     ];
 
     protected $casts = [
@@ -56,6 +57,7 @@ class Setting extends Model
         'show_testimonials' => 'boolean',
         'show_contact'      => 'boolean',
         'show_shop'         => 'boolean',
+        'show_mallona'      => 'boolean',
         'sitemap_enabled'   => 'boolean',
     ];
 
@@ -77,6 +79,7 @@ class Setting extends Model
             'show_testimonials' => true,
             'show_contact'      => true,
             'show_shop'         => true,
+            'show_mallona'      => true,
             'sitemap_enabled'   => true,
         ]);
     }

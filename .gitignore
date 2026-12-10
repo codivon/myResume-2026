@@ -24,3 +24,6 @@ _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
+
+# فایل‌های آپلودشده در زمان اجرا (لوگو/فاوآیکون) — نباید در git باشند
+/public/branding

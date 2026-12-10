@@ -267,6 +267,39 @@ class PanelFeaturesTest extends TestCase
             ->assertDontSee('id="shop"', false);
     }
 
+    // ═══════════ سکشن معرفی Mallona (فروشگاه‌ساز اینستاگرامی) ═══════════
+
+    public function test_mallona_section_renders_below_shop(): void
+    {
+        $html = $this->get(route('home', ['locale' => 'fa']))
+            ->assertOk()
+            ->getContent();
+
+        $shopPos    = stripos($html, 'id="shop"');
+        $mallonaPos = stripos($html, 'id="mallona"');
+        $this->assertNotFalse($shopPos);
+        $this->assertNotFalse($mallonaPos, 'mallona section must exist by default');
+        $this->assertGreaterThan($shopPos, $mallonaPos, 'mallona section must come right after shop');
+
+        // پیوندهای کلیدی پلتفرم
+        $this->assertStringContainsString('https://mallona.ir/seller', $html);
+        $this->assertStringContainsString('https://mallona.ir/shop', $html);
+
+        // نسخهٔ انگلیسی هم باید رندر شود
+        $this->get(route('home', ['locale' => 'en']))
+            ->assertOk()
+            ->assertSee('id="mallona"', false);
+    }
+
+    public function test_mallona_section_can_be_hidden(): void
+    {
+        Setting::first()->update(['show_mallona' => false]);
+
+        $this->get(route('home', ['locale' => 'fa']))
+            ->assertOk()
+            ->assertDontSee('id="mallona"', false);
+    }
+
     // ═══════════ کش صفحات فرانت ═══════════
 
     public function test_front_page_cache_serves_second_hit(): void

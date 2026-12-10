@@ -298,6 +298,7 @@
                 @foreach ([
                     'show_about'        => 'درباره من',
                     'show_shop'         => 'فروشگاه آپدیت‌سنتر',
+                    'show_mallona'      => 'معرفی Mallona (فروشگاه‌ساز اینستاگرامی)',
                     'show_experience'   => 'تجربه‌های کاری',
                     'show_education'    => 'تحصیلات',
                     'show_skills'       => 'مهارت‌ها',

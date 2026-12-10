@@ -79,6 +79,7 @@ class SettingController extends Controller
             'show_testimonials',
             'show_contact',
             'show_shop',
+            'show_mallona',
         ];
 
         foreach ($sections as $section) {
