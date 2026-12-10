@@ -40,10 +40,14 @@
     $mallonaStore = $isFa ? 'فروشگاه شما' : 'Your Store';
     $mallonaCur   = $isFa ? 'تومان' : 'Toman';
     $mallonaProducts = $isFa
-        ? [['fa-spray-can-sparkles', 'from-pink-500/25 to-pink-500/5',   'text-pink-300',    'کرم مرطوب‌کننده',   '۴۸۰٬۰۰۰'],
-           ['fa-gem',               'from-fuchsia-500/25 to-fuchsia-500/5', 'text-fuchsia-300', 'گردنبند دست‌ساز', '۷۹۰٬۰۰۰'],
-           ['fa-shirt',             'from-orange-400/25 to-orange-400/5',   'text-orange-300',  'شومیز مجلسی',    '۶۵۰٬۰۰۰'],
-           ['fa-bag-shopping',      'from-rose-500/25 to-rose-500/5',       'text-rose-300',    'Women’s Handbag',    '۹۸۰٬۰۰۰']];
+        ? [['fa-spray-can-sparkles', 'from-pink-500/25 to-pink-500/5',   'text-pink-300',    'کرم مرطوب‌کننده',     '۴۸۰٬۰۰۰'],
+           ['fa-gem',               'from-fuchsia-500/25 to-fuchsia-500/5', 'text-fuchsia-300', 'گردنبند دست‌ساز',    '۷۹۰٬۰۰۰'],
+           ['fa-shirt',             'from-orange-400/25 to-orange-400/5',   'text-orange-300',  'شومیز مجلسی',       '۶۵۰٬۰۰۰'],
+           ['fa-bag-shopping',      'from-rose-500/25 to-rose-500/5',       'text-rose-300',    'کیف دست‌دوز زنانه',  '۹۸۰٬۰۰۰']]
+        : [['fa-spray-can-sparkles', 'from-pink-500/25 to-pink-500/5',   'text-pink-300',    'Moisturizing Cream', '480,000'],
+           ['fa-gem',               'from-fuchsia-500/25 to-fuchsia-500/5', 'text-fuchsia-300', 'Handmade Necklace',  '790,000'],
+           ['fa-shirt',             'from-orange-400/25 to-orange-400/5',   'text-orange-300',  'Evening Blouse',     '650,000'],
+           ['fa-bag-shopping',      'from-rose-500/25 to-rose-500/5',       'text-rose-300',    'Women’s Handbag',    '980,000']];
     $mallonaNiches = $isFa
         ? ['پوشاک و مد', 'زیورآلات دست‌ساز', 'لوازم آرایشی', 'صنایع دستی', 'کافه و دسر خانگی', 'آموزش آنلاین', 'گل و گیاه', 'هنر و گرافیک', 'عطر و عطرسازی', 'اسباب‌بازی و کودک']
         : ['Fashion & Style', 'Handmade Jewelry', 'Beauty & Care', 'Handicrafts', 'Café & Desserts', 'Online Courses', 'Plants & Flowers', 'Art & Design', 'Perfumes', 'Toys & Kids'];
